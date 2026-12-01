@@ -12,4 +12,4 @@ and orientation.
 ## Enforcement
 
 Instances of abusive, harassing, or otherwise unacceptable behavior may be
-reported to the project team at `security@modscope.dev`.
+reported to the project maintainer at **[bharatsabne1991@gmail.com](mailto:bharatsabne1991@gmail.com)**.

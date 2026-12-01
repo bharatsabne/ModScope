@@ -4,10 +4,12 @@
 
 **ModScope** is an open-source Modbus Diagnostic Studio and protocol engineering suite.
 
-- **Primary Maintainer & Author:** Bharat and the ModScope Project Contributors
-- **Project Repository:** [https://github.com/modscope/modscope](https://github.com/modscope/modscope)
+- **Primary Maintainer & Author:** Bharat Sabne ([bharatsabne1991@gmail.com](mailto:bharatsabne1991@gmail.com)) and the ModScope Project Contributors
+- **Project Repository:** [https://github.com/bharatsabne/ModScope](https://github.com/bharatsabne/ModScope)
+- **Official Releases & Downloads:** [https://github.com/bharatsabne/ModScope#download-standalone-executables-v110](https://github.com/bharatsabne/ModScope#download-standalone-executables-v110) | [GitHub Releases](https://github.com/bharatsabne/ModScope/releases)
+- **NuGet Profile:** [https://www.nuget.org/profiles/bharatsabne](https://www.nuget.org/profiles/bharatsabne)
 - **Copyright Statement:**  
-  `Copyright (c) 2024-2026 Bharat and ModScope Project Contributors. All rights reserved.`
+  `Copyright (c) 2024-2026 Bharat Sabne and ModScope Project Contributors. All rights reserved.`
 
 ---
 

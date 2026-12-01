@@ -145,8 +145,8 @@ dotnet publish src/ModScope.App/ModScope.App.csproj `
 
 #### 2. Build & Run
 ```bash
-git clone https://github.com/modscope/modscope.git
-cd modscope
+git clone https://github.com/bharatsabne/ModScope.git
+cd ModScope
 
 dotnet restore ModScope.sln
 dotnet build ModScope.sln -c Release
@@ -195,8 +195,8 @@ dotnet run --project src/ModScope.App/ModScope.App.csproj -c Release
 
 #### 2. Build & Run
 ```bash
-git clone https://github.com/modscope/modscope.git
-cd modscope
+git clone https://github.com/bharatsabne/ModScope.git
+cd ModScope
 
 dotnet restore ModScope.sln
 dotnet build ModScope.sln -c Release
@@ -285,5 +285,10 @@ ModScope includes a complete reference Modbus TCP Slave application located in [
 ## Contributing & License
 
 Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
+
+- **Author & Maintainer:** Bharat Sabne ([bharatsabne1991@gmail.com](mailto:bharatsabne1991@gmail.com))
+- **Security & Support:** [bharatsabne1991@gmail.com](mailto:bharatsabne1991@gmail.com) (see [SECURITY.md](SECURITY.md))
+- **NuGet Profile:** [https://www.nuget.org/profiles/bharatsabne](https://www.nuget.org/profiles/bharatsabne)
+- **Downloads:** [Standalone Executables](https://github.com/bharatsabne/ModScope#download-standalone-executables-v110) | [GitHub Releases](https://github.com/bharatsabne/ModScope/releases)
 
 Licensed under the permissive [MIT License](LICENSE).

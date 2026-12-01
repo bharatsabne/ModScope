@@ -64,3 +64,12 @@ git commit -s -m "feat(modbus): add FC23 support with validation"
 3. **No Trademark Infringement:** Do not introduce proprietary corporate trademarks or logos into UI assets.
 4. **Architecture Boundaries:** Keep `ModScope.ModbusMaster` completely independent of Avalonia, UI packages, or OS-specific APIs.
 5. **Quality Gate:** All PRs must pass `dotnet test` and include corresponding test coverage for any new function code or data converter.
+
+---
+
+## Contact & Maintainer
+
+- **Maintainer:** Bharat Sabne
+- **Email:** [bharatsabne1991@gmail.com](mailto:bharatsabne1991@gmail.com)
+- **Repository:** [https://github.com/bharatsabne/ModScope](https://github.com/bharatsabne/ModScope)
+- **Releases & Downloads:** [https://github.com/bharatsabne/ModScope#download-standalone-executables-v110](https://github.com/bharatsabne/ModScope#download-standalone-executables-v110) | [GitHub Releases](https://github.com/bharatsabne/ModScope/releases)
