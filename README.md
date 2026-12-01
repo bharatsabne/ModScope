@@ -2,12 +2,30 @@
 
 [![Build and Test](https://github.com/bharatsabne/ModScope/actions/workflows/ci.yml/badge.svg)](https://github.com/bharatsabne/ModScope/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![NuGet](https://img.shields.io/badge/nuget-v1.0.0-blue)](https://www.nuget.org/packages/ModScope.ModbusMaster)
-[![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey)](#cross-platform-support)
+[![NuGet](https://img.shields.io/badge/nuget-v1.1.0-blue)](https://www.nuget.org/packages/ModScope.ModbusMaster)
+[![Download](https://img.shields.io/badge/download-v1.1.0%20binaries-success)](#download-standalone-executables-v110)
+[![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey)](#installation--compilation-guide-per-operating-system)
 
 **ModScope** is a professional, open-source industrial Modbus diagnostic studio and protocol analyzer built with C#, .NET 8 LTS, Avalonia UI, and MVVM.
 
-It provides commissioning engineers, automation technicians, and embedded systems developers with an intuitive suite to monitor, analyze, test, and troubleshoot Modbus RTU and TCP communication networks.
+It provides commissioning engineers, automation technicians, and embedded systems developers with an intuitive suite to monitor, analyze, test, and troubleshoot Modbus RTU, ASCII, and TCP communication networks.
+
+---
+
+## Download Standalone Executables (v1.1.0)
+
+Self-contained, single-file executables — **no .NET installation required** on the target PC or industrial IPC.
+
+| Operating System | Architecture | Direct Download | Size | Quick Launch |
+| :--- | :--- | :--- | :--- | :--- |
+| 🪟 **Windows 10 / 11 / Server** | x64 (`win-x64`) | [**ModScope-v1.1.0-win-x64.zip**](https://github.com/bharatsabne/ModScope/raw/main/releases/ModScope-v1.1.0-win-x64.zip) | 38.5 MB | Extract & run `ModScope.App.exe` |
+| 🐧 **Linux (Ubuntu, Debian, Fedora, Arch)** | x64 (`linux-x64`) | [**ModScope-v1.1.0-linux-x64.tar.gz**](https://github.com/bharatsabne/ModScope/raw/main/releases/ModScope-v1.1.0-linux-x64.tar.gz) | 36.9 MB | `tar -xzf ModScope-v1.1.0-linux-x64.tar.gz && chmod +x ModScope.App && ./ModScope.App` |
+| 🐧 **Linux ARM64 (Raspberry Pi 4/5, Gateways)** | ARM64 (`linux-arm64`) | [**ModScope-v1.1.0-linux-arm64.tar.gz**](https://github.com/bharatsabne/ModScope/raw/main/releases/ModScope-v1.1.0-linux-arm64.tar.gz) | 35.2 MB | `tar -xzf ModScope-v1.1.0-linux-arm64.tar.gz && chmod +x ModScope.App && ./ModScope.App` |
+| 🍎 **macOS (Apple Silicon M1/M2/M3/M4)** | ARM64 (`osx-arm64`) | [**ModScope-v1.1.0-osx-arm64.zip**](https://github.com/bharatsabne/ModScope/raw/main/releases/ModScope-v1.1.0-osx-arm64.zip) | 30.8 MB | Unzip, then `chmod +x ModScope.App && xattr -c ModScope.App && ./ModScope.App` |
+| 🍎 **macOS (Intel)** | x64 (`osx-x64`) | [**ModScope-v1.1.0-osx-x64.zip**](https://github.com/bharatsabne/ModScope/raw/main/releases/ModScope-v1.1.0-osx-x64.zip) | 32.2 MB | Unzip, then `chmod +x ModScope.App && xattr -c ModScope.App && ./ModScope.App` |
+
+- 🔐 **Checksums:** Verify integrity with [`releases/SHA256SUMS.txt`](releases/SHA256SUMS.txt)
+- 📦 **GitHub Releases:** Also available on the [GitHub Releases page](https://github.com/bharatsabne/ModScope/releases)
 
 ---
 
@@ -40,6 +58,7 @@ ModScope.sln
 │   └── ModScope.App/              # Cross-platform Avalonia UI desktop application
 ├── examples/
 │   └── Modbus-Slave-Example/      # Sample Modbus TCP Slave application with float/double/string registers
+├── releases/                      # Prebuilt standalone executables for Windows, Linux, and macOS
 └── tests/
     └── ModScope.Tests/            # Unit tests (CRC, conversions) & integration tests (simulator)
 ```

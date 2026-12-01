@@ -7,16 +7,16 @@
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
     
     <!-- Package Metadata -->
-    <Authors>Bharat &amp; ModScope Contributors</Authors>
-    <Company>ModScope Open Source Project</Company>
+    <Authors>Bharat Sabne</Authors>
+    <Company>Bharat Sabne</Company>
     <Product>ModScope - Cross-Platform Modbus Diagnostic Studio</Product>
-    <Copyright>Copyright © 2024-2026 ModScope Contributors</Copyright>
+    <Copyright>Copyright © 2024-2026 Bharat Sabne &amp; ModScope Contributors</Copyright>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <PackageProjectUrl>https://github.com/modscope/modscope</PackageProjectUrl>
-    <RepositoryUrl>https://github.com/modscope/modscope</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/bharatsabne/ModScope</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/bharatsabne/ModScope</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
-    <Version>1.0.0</Version>
-    <AssemblyVersion>1.0.0.0</AssemblyVersion>
-    <FileVersion>1.0.0.0</FileVersion>
+    <Version>1.1.0</Version>
+    <AssemblyVersion>1.1.0.0</AssemblyVersion>
+    <FileVersion>1.1.0.0</FileVersion>
   </PropertyGroup>
 </Project>

@@ -7,10 +7,11 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <PackageId>ModScope.ModbusMaster</PackageId>
     <Title>ModScope.ModbusMaster</Title>
-    <Description>High-performance, cross-platform Modbus RTU and Modbus TCP master library for .NET with raw frame tracking, industrial endianness converters, and cancellation support.</Description>
-    <PackageTags>modbus;modbus-rtu;modbus-tcp;industrial-automation;plc;scada;iot</PackageTags>
+    <Description>High-performance, cross-platform Modbus RTU, Modbus ASCII, and Modbus TCP master library for .NET with raw frame tracking, industrial endianness converters (Float32, Double64, ASCII, Int64), and cancellation support.</Description>
+    <PackageTags>modbus;modbus-rtu;modbus-tcp;modbus-ascii;industrial-automation;plc;scada;iot;rs485</PackageTags>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>logo.png</PackageIcon>
     <IncludeSymbols>true</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
@@ -19,6 +20,7 @@
 
   <ItemGroup>
     <None Include="README.md" Pack="true" PackagePath="\" />
+    <None Include="..\ModScope.App\Assets\logo.png" Pack="true" PackagePath="\" />
     <None Include="..\..\LICENSE" Pack="true" PackagePath="\" />
     <None Include="..\..\THIRD-PARTY-NOTICES.md" Pack="true" PackagePath="\" />
   </ItemGroup>
