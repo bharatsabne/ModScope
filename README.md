@@ -25,7 +25,7 @@ Self-contained, single-file executables — **no .NET installation required** on
 | 🍎 **macOS (Intel)** | x64 (`osx-x64`) | [**ModScope-v1.1.0-osx-x64.zip**](https://github.com/bharatsabne/ModScope/raw/master/releases/ModScope-v1.1.0-osx-x64.zip) | 32.2 MB | Unzip, then `chmod +x ModScope.App && xattr -c ModScope.App && ./ModScope.App` |
 
 - 🔐 **Checksums:** Verify integrity with [`releases/SHA256SUMS.txt`](releases/SHA256SUMS.txt)
-- 📦 **GitHub Releases:** Also available on the [GitHub Releases page](https://github.com/bharatsabne/ModScope/releases)
+- 📦 **GitHub Releases:** Browse all binaries in [`releases/`](https://github.com/bharatsabne/ModScope/tree/master/releases)
 
 ---
 
@@ -289,6 +289,6 @@ Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) and [C
 - **Author & Maintainer:** Bharat Sabne ([bharatsabne1991@gmail.com](mailto:bharatsabne1991@gmail.com))
 - **Security & Support:** [bharatsabne1991@gmail.com](mailto:bharatsabne1991@gmail.com) (see [SECURITY.md](SECURITY.md))
 - **NuGet Profile:** [https://www.nuget.org/profiles/bharatsabne](https://www.nuget.org/profiles/bharatsabne)
-- **Downloads:** [Standalone Executables](https://github.com/bharatsabne/ModScope#download-standalone-executables-v110) | [GitHub Releases](https://github.com/bharatsabne/ModScope/releases)
+- **Downloads:** [Standalone Executables](https://github.com/bharatsabne/ModScope#download-standalone-executables-v110) | [GitHub Releases](https://github.com/bharatsabne/ModScope/tree/master/releases)
 
 Licensed under the permissive [MIT License](LICENSE).

@@ -75,7 +75,7 @@ Looking for the full graphical Modbus Diagnostic Studio & Protocol Analyzer? Dow
 - **Linux ARM64:** [ModScope-v1.1.0-linux-arm64.tar.gz](https://github.com/bharatsabne/ModScope/raw/master/releases/ModScope-v1.1.0-linux-arm64.tar.gz)
 - **macOS (Apple Silicon):** [ModScope-v1.1.0-osx-arm64.zip](https://github.com/bharatsabne/ModScope/raw/master/releases/ModScope-v1.1.0-osx-arm64.zip)
 - **macOS (Intel):** [ModScope-v1.1.0-osx-x64.zip](https://github.com/bharatsabne/ModScope/raw/master/releases/ModScope-v1.1.0-osx-x64.zip)
-- **All Releases:** [https://github.com/bharatsabne/ModScope/releases](https://github.com/bharatsabne/ModScope/releases)
+- **All Releases:** [https://github.com/bharatsabne/ModScope/tree/master/releases](https://github.com/bharatsabne/ModScope/tree/master/releases)
 
 ## Author & Support
 
