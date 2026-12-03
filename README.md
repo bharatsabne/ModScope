@@ -18,11 +18,11 @@ Self-contained, single-file executables — **no .NET installation required** on
 
 | Operating System | Architecture | Direct Download | Size | Quick Launch |
 | :--- | :--- | :--- | :--- | :--- |
-| 🪟 **Windows 10 / 11 / Server** | x64 (`win-x64`) | [**ModScope-v1.1.0-win-x64.zip**](https://github.com/bharatsabne/ModScope/raw/main/releases/ModScope-v1.1.0-win-x64.zip) | 38.5 MB | Extract & run `ModScope.App.exe` |
-| 🐧 **Linux (Ubuntu, Debian, Fedora, Arch)** | x64 (`linux-x64`) | [**ModScope-v1.1.0-linux-x64.tar.gz**](https://github.com/bharatsabne/ModScope/raw/main/releases/ModScope-v1.1.0-linux-x64.tar.gz) | 36.9 MB | `tar -xzf ModScope-v1.1.0-linux-x64.tar.gz && chmod +x ModScope.App && ./ModScope.App` |
-| 🐧 **Linux ARM64 (Raspberry Pi 4/5, Gateways)** | ARM64 (`linux-arm64`) | [**ModScope-v1.1.0-linux-arm64.tar.gz**](https://github.com/bharatsabne/ModScope/raw/main/releases/ModScope-v1.1.0-linux-arm64.tar.gz) | 35.2 MB | `tar -xzf ModScope-v1.1.0-linux-arm64.tar.gz && chmod +x ModScope.App && ./ModScope.App` |
-| 🍎 **macOS (Apple Silicon M1/M2/M3/M4)** | ARM64 (`osx-arm64`) | [**ModScope-v1.1.0-osx-arm64.zip**](https://github.com/bharatsabne/ModScope/raw/main/releases/ModScope-v1.1.0-osx-arm64.zip) | 30.8 MB | Unzip, then `chmod +x ModScope.App && xattr -c ModScope.App && ./ModScope.App` |
-| 🍎 **macOS (Intel)** | x64 (`osx-x64`) | [**ModScope-v1.1.0-osx-x64.zip**](https://github.com/bharatsabne/ModScope/raw/main/releases/ModScope-v1.1.0-osx-x64.zip) | 32.2 MB | Unzip, then `chmod +x ModScope.App && xattr -c ModScope.App && ./ModScope.App` |
+| 🪟 **Windows 10 / 11 / Server** | x64 (`win-x64`) | [**ModScope-v1.1.0-win-x64.zip**](https://github.com/bharatsabne/ModScope/raw/master/releases/ModScope-v1.1.0-win-x64.zip) | 38.5 MB | Extract & run `ModScope.App.exe` |
+| 🐧 **Linux (Ubuntu, Debian, Fedora, Arch)** | x64 (`linux-x64`) | [**ModScope-v1.1.0-linux-x64.tar.gz**](https://github.com/bharatsabne/ModScope/raw/master/releases/ModScope-v1.1.0-linux-x64.tar.gz) | 36.9 MB | `tar -xzf ModScope-v1.1.0-linux-x64.tar.gz && chmod +x ModScope.App && ./ModScope.App` |
+| 🐧 **Linux ARM64 (Raspberry Pi 4/5, Gateways)** | ARM64 (`linux-arm64`) | [**ModScope-v1.1.0-linux-arm64.tar.gz**](https://github.com/bharatsabne/ModScope/raw/master/releases/ModScope-v1.1.0-linux-arm64.tar.gz) | 35.2 MB | `tar -xzf ModScope-v1.1.0-linux-arm64.tar.gz && chmod +x ModScope.App && ./ModScope.App` |
+| 🍎 **macOS (Apple Silicon M1/M2/M3/M4)** | ARM64 (`osx-arm64`) | [**ModScope-v1.1.0-osx-arm64.zip**](https://github.com/bharatsabne/ModScope/raw/master/releases/ModScope-v1.1.0-osx-arm64.zip) | 30.8 MB | Unzip, then `chmod +x ModScope.App && xattr -c ModScope.App && ./ModScope.App` |
+| 🍎 **macOS (Intel)** | x64 (`osx-x64`) | [**ModScope-v1.1.0-osx-x64.zip**](https://github.com/bharatsabne/ModScope/raw/master/releases/ModScope-v1.1.0-osx-x64.zip) | 32.2 MB | Unzip, then `chmod +x ModScope.App && xattr -c ModScope.App && ./ModScope.App` |
 
 - 🔐 **Checksums:** Verify integrity with [`releases/SHA256SUMS.txt`](releases/SHA256SUMS.txt)
 - 📦 **GitHub Releases:** Also available on the [GitHub Releases page](https://github.com/bharatsabne/ModScope/releases)

@@ -11,12 +11,12 @@
 
 Always download official ModScope standalone binaries from the verified repository to ensure integrity:
 
-- **Windows x64:** [ModScope-v1.1.0-win-x64.zip](https://github.com/bharatsabne/ModScope/raw/main/releases/ModScope-v1.1.0-win-x64.zip)
-- **Linux x64:** [ModScope-v1.1.0-linux-x64.tar.gz](https://github.com/bharatsabne/ModScope/raw/main/releases/ModScope-v1.1.0-linux-x64.tar.gz)
-- **Linux ARM64:** [ModScope-v1.1.0-linux-arm64.tar.gz](https://github.com/bharatsabne/ModScope/raw/main/releases/ModScope-v1.1.0-linux-arm64.tar.gz)
-- **macOS (Apple Silicon):** [ModScope-v1.1.0-osx-arm64.zip](https://github.com/bharatsabne/ModScope/raw/main/releases/ModScope-v1.1.0-osx-arm64.zip)
-- **macOS (Intel):** [ModScope-v1.1.0-osx-x64.zip](https://github.com/bharatsabne/ModScope/raw/main/releases/ModScope-v1.1.0-osx-x64.zip)
-- **SHA-256 Checksums:** [releases/SHA256SUMS.txt](https://github.com/bharatsabne/ModScope/blob/main/releases/SHA256SUMS.txt)
+- **Windows x64:** [ModScope-v1.1.0-win-x64.zip](https://github.com/bharatsabne/ModScope/raw/master/releases/ModScope-v1.1.0-win-x64.zip)
+- **Linux x64:** [ModScope-v1.1.0-linux-x64.tar.gz](https://github.com/bharatsabne/ModScope/raw/master/releases/ModScope-v1.1.0-linux-x64.tar.gz)
+- **Linux ARM64:** [ModScope-v1.1.0-linux-arm64.tar.gz](https://github.com/bharatsabne/ModScope/raw/master/releases/ModScope-v1.1.0-linux-arm64.tar.gz)
+- **macOS (Apple Silicon):** [ModScope-v1.1.0-osx-arm64.zip](https://github.com/bharatsabne/ModScope/raw/master/releases/ModScope-v1.1.0-osx-arm64.zip)
+- **macOS (Intel):** [ModScope-v1.1.0-osx-x64.zip](https://github.com/bharatsabne/ModScope/raw/master/releases/ModScope-v1.1.0-osx-x64.zip)
+- **SHA-256 Checksums:** [releases/SHA256SUMS.txt](https://github.com/bharatsabne/ModScope/blob/master/releases/SHA256SUMS.txt)
 - **GitHub Releases:** [https://github.com/bharatsabne/ModScope/releases](https://github.com/bharatsabne/ModScope/releases)
 
 ## Reporting a Vulnerability

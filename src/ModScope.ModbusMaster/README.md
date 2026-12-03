@@ -70,11 +70,11 @@ ushort[] data = await master.ReadHoldingRegistersAsync(slaveId: 1, startAddress:
 
 Looking for the full graphical Modbus Diagnostic Studio & Protocol Analyzer? Download standalone executables (no .NET installation required):
 
-- **Windows x64:** [ModScope-v1.1.0-win-x64.zip](https://github.com/bharatsabne/ModScope/raw/main/releases/ModScope-v1.1.0-win-x64.zip)
-- **Linux x64:** [ModScope-v1.1.0-linux-x64.tar.gz](https://github.com/bharatsabne/ModScope/raw/main/releases/ModScope-v1.1.0-linux-x64.tar.gz)
-- **Linux ARM64:** [ModScope-v1.1.0-linux-arm64.tar.gz](https://github.com/bharatsabne/ModScope/raw/main/releases/ModScope-v1.1.0-linux-arm64.tar.gz)
-- **macOS (Apple Silicon):** [ModScope-v1.1.0-osx-arm64.zip](https://github.com/bharatsabne/ModScope/raw/main/releases/ModScope-v1.1.0-osx-arm64.zip)
-- **macOS (Intel):** [ModScope-v1.1.0-osx-x64.zip](https://github.com/bharatsabne/ModScope/raw/main/releases/ModScope-v1.1.0-osx-x64.zip)
+- **Windows x64:** [ModScope-v1.1.0-win-x64.zip](https://github.com/bharatsabne/ModScope/raw/master/releases/ModScope-v1.1.0-win-x64.zip)
+- **Linux x64:** [ModScope-v1.1.0-linux-x64.tar.gz](https://github.com/bharatsabne/ModScope/raw/master/releases/ModScope-v1.1.0-linux-x64.tar.gz)
+- **Linux ARM64:** [ModScope-v1.1.0-linux-arm64.tar.gz](https://github.com/bharatsabne/ModScope/raw/master/releases/ModScope-v1.1.0-linux-arm64.tar.gz)
+- **macOS (Apple Silicon):** [ModScope-v1.1.0-osx-arm64.zip](https://github.com/bharatsabne/ModScope/raw/master/releases/ModScope-v1.1.0-osx-arm64.zip)
+- **macOS (Intel):** [ModScope-v1.1.0-osx-x64.zip](https://github.com/bharatsabne/ModScope/raw/master/releases/ModScope-v1.1.0-osx-x64.zip)
 - **All Releases:** [https://github.com/bharatsabne/ModScope/releases](https://github.com/bharatsabne/ModScope/releases)
 
 ## Author & Support
