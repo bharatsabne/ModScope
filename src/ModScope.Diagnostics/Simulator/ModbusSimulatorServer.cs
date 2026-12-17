@@ -261,12 +261,28 @@ public class ModbusSimulatorServer : IDisposable
                     return pdu; // Echo request
                 }
 
+                case ModbusFunctionCode.WriteMultipleCoils:
+                {
+                    ushort start = (ushort)((pdu[1] << 8) | pdu[2]);
+                    ushort count = (ushort)((pdu[3] << 8) | pdu[4]);
+                    byte byteCount = pdu[5];
+                    if (count < 1 || count > 1968 || start + count > _coils.Length || pdu.Length < 6 + byteCount)
+                        return [unchecked((byte)(fc | 0x80)), (byte)ModbusExceptionCode.IllegalDataAddress];
+
+                    for (int i = 0; i < count; i++)
+                    {
+                        byte b = pdu[6 + (i / 8)];
+                        _coils[start + i] = ((b >> (i % 8)) & 0x01) == 1;
+                    }
+                    return [fc, pdu[1], pdu[2], pdu[3], pdu[4]];
+                }
+
                 case ModbusFunctionCode.WriteMultipleRegisters:
                 {
                     ushort start = (ushort)((pdu[1] << 8) | pdu[2]);
                     ushort count = (ushort)((pdu[3] << 8) | pdu[4]);
                     byte byteCount = pdu[5];
-                    if (count < 1 || count > 123 || start + count > _holdingRegisters.Length)
+                    if (count < 1 || count > 123 || start + count > _holdingRegisters.Length || pdu.Length < 6 + byteCount)
                         return [unchecked((byte)(fc | 0x80)), (byte)ModbusExceptionCode.IllegalDataAddress];
 
                     for (int i = 0; i < count; i++)
@@ -274,6 +290,58 @@ public class ModbusSimulatorServer : IDisposable
                         _holdingRegisters[start + i] = (ushort)((pdu[6 + (i * 2)] << 8) | pdu[6 + (i * 2) + 1]);
                     }
                     return [fc, pdu[1], pdu[2], pdu[3], pdu[4]];
+                }
+
+                case ModbusFunctionCode.MaskWriteRegister:
+                {
+                    if (pdu.Length < 7)
+                        return [unchecked((byte)(fc | 0x80)), (byte)ModbusExceptionCode.IllegalDataValue];
+
+                    ushort addr = (ushort)((pdu[1] << 8) | pdu[2]);
+                    ushort andMask = (ushort)((pdu[3] << 8) | pdu[4]);
+                    ushort orMask = (ushort)((pdu[5] << 8) | pdu[6]);
+                    if (addr >= _holdingRegisters.Length)
+                        return [unchecked((byte)(fc | 0x80)), (byte)ModbusExceptionCode.IllegalDataAddress];
+
+                    ushort current = _holdingRegisters[addr];
+                    // Modbus Specification FC22: Result = (Current AND And_Mask) OR (Or_Mask AND (NOT And_Mask))
+                    _holdingRegisters[addr] = (ushort)((current & andMask) | (orMask & (~andMask)));
+                    return pdu; // Echo request
+                }
+
+                case ModbusFunctionCode.ReadWriteMultipleRegisters:
+                {
+                    if (pdu.Length < 10)
+                        return [unchecked((byte)(fc | 0x80)), (byte)ModbusExceptionCode.IllegalDataValue];
+
+                    ushort readStart = (ushort)((pdu[1] << 8) | pdu[2]);
+                    ushort readCount = (ushort)((pdu[3] << 8) | pdu[4]);
+                    ushort writeStart = (ushort)((pdu[5] << 8) | pdu[6]);
+                    ushort writeCount = (ushort)((pdu[7] << 8) | pdu[8]);
+                    byte writeByteCount = pdu[9];
+
+                    if (readCount < 1 || readCount > 125 || readStart + readCount > _holdingRegisters.Length ||
+                        writeCount < 1 || writeCount > 121 || writeStart + writeCount > _holdingRegisters.Length ||
+                        pdu.Length < 10 + writeByteCount)
+                        return [unchecked((byte)(fc | 0x80)), (byte)ModbusExceptionCode.IllegalDataAddress];
+
+                    // Per Modbus specification, write operation is executed before read operation
+                    for (int i = 0; i < writeCount; i++)
+                    {
+                        _holdingRegisters[writeStart + i] = (ushort)((pdu[10 + (i * 2)] << 8) | pdu[10 + (i * 2) + 1]);
+                    }
+
+                    byte respByteCount = (byte)(readCount * 2);
+                    byte[] resp = new byte[2 + respByteCount];
+                    resp[0] = fc;
+                    resp[1] = respByteCount;
+                    for (int i = 0; i < readCount; i++)
+                    {
+                        ushort val = _holdingRegisters[readStart + i];
+                        resp[2 + (i * 2)] = (byte)((val >> 8) & 0xFF);
+                        resp[2 + (i * 2) + 1] = (byte)(val & 0xFF);
+                    }
+                    return resp;
                 }
 
                 default:

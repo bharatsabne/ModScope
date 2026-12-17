@@ -2,27 +2,27 @@
 
 [![Build and Test](https://github.com/bharatsabne/ModScope/actions/workflows/ci.yml/badge.svg)](https://github.com/bharatsabne/ModScope/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![NuGet](https://img.shields.io/badge/nuget-v1.1.0-blue)](https://www.nuget.org/packages/ModScope.ModbusMaster)
-[![Download](https://img.shields.io/badge/download-v1.1.0%20binaries-success)](#download-standalone-executables-v110)
+[![NuGet](https://img.shields.io/badge/nuget-v1.2.0-blue)](https://www.nuget.org/packages/ModScope.ModbusMaster)
+[![Download](https://img.shields.io/badge/download-v1.2.0%20binaries-success)](#download-standalone-executables-v120)
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey)](#installation--compilation-guide-per-operating-system)
 
 **ModScope** is a professional, open-source industrial Modbus diagnostic studio and protocol analyzer built with C#, .NET 8 LTS, Avalonia UI, and MVVM.
 
-It provides commissioning engineers, automation technicians, and embedded systems developers with an intuitive suite to monitor, analyze, test, and troubleshoot Modbus RTU, ASCII, and TCP communication networks.
+It provides commissioning engineers, automation technicians, and embedded systems developers with an intuitive suite to monitor, write, analyze, test, and troubleshoot Modbus RTU, ASCII, and TCP communication networks.
 
 ---
 
-## Download Standalone Executables (v1.1.0)
+## Download Standalone Executables (v1.2.0)
 
 Self-contained, single-file executables — **no .NET installation required** on the target PC or industrial IPC.
 
 | Operating System | Architecture | Direct Download | Size | Quick Launch |
 | :--- | :--- | :--- | :--- | :--- |
-| 🪟 **Windows 10 / 11 / Server** | x64 (`win-x64`) | [**ModScope-v1.1.0-win-x64.zip**](https://github.com/bharatsabne/ModScope/raw/master/releases/ModScope-v1.1.0-win-x64.zip) | 38.5 MB | Extract & run `ModScope.App.exe` |
-| 🐧 **Linux (Ubuntu, Debian, Fedora, Arch)** | x64 (`linux-x64`) | [**ModScope-v1.1.0-linux-x64.tar.gz**](https://github.com/bharatsabne/ModScope/raw/master/releases/ModScope-v1.1.0-linux-x64.tar.gz) | 36.9 MB | `tar -xzf ModScope-v1.1.0-linux-x64.tar.gz && chmod +x ModScope.App && ./ModScope.App` |
-| 🐧 **Linux ARM64 (Raspberry Pi 4/5, Gateways)** | ARM64 (`linux-arm64`) | [**ModScope-v1.1.0-linux-arm64.tar.gz**](https://github.com/bharatsabne/ModScope/raw/master/releases/ModScope-v1.1.0-linux-arm64.tar.gz) | 35.2 MB | `tar -xzf ModScope-v1.1.0-linux-arm64.tar.gz && chmod +x ModScope.App && ./ModScope.App` |
-| 🍎 **macOS (Apple Silicon M1/M2/M3/M4)** | ARM64 (`osx-arm64`) | [**ModScope-v1.1.0-osx-arm64.zip**](https://github.com/bharatsabne/ModScope/raw/master/releases/ModScope-v1.1.0-osx-arm64.zip) | 30.8 MB | Unzip, then `chmod +x ModScope.App && xattr -c ModScope.App && ./ModScope.App` |
-| 🍎 **macOS (Intel)** | x64 (`osx-x64`) | [**ModScope-v1.1.0-osx-x64.zip**](https://github.com/bharatsabne/ModScope/raw/master/releases/ModScope-v1.1.0-osx-x64.zip) | 32.2 MB | Unzip, then `chmod +x ModScope.App && xattr -c ModScope.App && ./ModScope.App` |
+| 🪟 **Windows 10 / 11 / Server** | x64 (`win-x64`) | [**ModScope-v1.2.0-win-x64.zip**](https://github.com/bharatsabne/ModScope/raw/master/releases/ModScope-v1.2.0-win-x64.zip) | ~38.6 MB | Extract & run `ModScope.App.exe` |
+| 🐧 **Linux (Ubuntu, Debian, Fedora, Arch)** | x64 (`linux-x64`) | [**ModScope-v1.2.0-linux-x64.tar.gz**](https://github.com/bharatsabne/ModScope/raw/master/releases/ModScope-v1.2.0-linux-x64.tar.gz) | ~36.9 MB | `tar -xzf ModScope-v1.2.0-linux-x64.tar.gz && chmod +x ModScope.App && ./ModScope.App` |
+| 🐧 **Linux ARM64 (Raspberry Pi 4/5, Gateways)** | ARM64 (`linux-arm64`) | [**ModScope-v1.2.0-linux-arm64.tar.gz**](https://github.com/bharatsabne/ModScope/raw/master/releases/ModScope-v1.2.0-linux-arm64.tar.gz) | ~35.2 MB | `tar -xzf ModScope-v1.2.0-linux-arm64.tar.gz && chmod +x ModScope.App && ./ModScope.App` |
+| 🍎 **macOS (Apple Silicon M1/M2/M3/M4)** | ARM64 (`osx-arm64`) | [**ModScope-v1.2.0-osx-arm64.zip**](https://github.com/bharatsabne/ModScope/raw/master/releases/ModScope-v1.2.0-osx-arm64.zip) | ~30.8 MB | Unzip, then `chmod +x ModScope.App && xattr -c ModScope.App && ./ModScope.App` |
+| 🍎 **macOS (Intel)** | x64 (`osx-x64`) | [**ModScope-v1.2.0-osx-x64.zip**](https://github.com/bharatsabne/ModScope/raw/master/releases/ModScope-v1.2.0-osx-x64.zip) | ~32.2 MB | Unzip, then `chmod +x ModScope.App && xattr -c ModScope.App && ./ModScope.App` |
 
 - 🔐 **Checksums:** Verify integrity with [`releases/SHA256SUMS.txt`](releases/SHA256SUMS.txt)
 - 📦 **GitHub Releases:** Browse all binaries in [`releases/`](https://github.com/bharatsabne/ModScope/tree/master/releases)
@@ -33,7 +33,7 @@ Self-contained, single-file executables — **no .NET installation required** on
 
 - **Multi-Protocol Support:** Serial RTU (RS-232, RS-422, RS-485), Serial ASCII (with LRC validation), and Ethernet Modbus TCP.
 - **Independent Master Library:** `ModScope.ModbusMaster` is a zero-UI dependency, high-performance library publishable directly to NuGet.
-- **Safety First:** Default **Read-Only Mode** prevents inadvertent equipment actuation; write operations require explicit operator authorization and offer read-back verification.
+- **Safety-First Modbus Write Studio & Inline Quick Write:** Default **Read-Only Lock** prevents accidental actuation; once unlocked, engineers can write directly from the **Data Monitor Quick Write Bar** (by clicking any row or `✏️ Write`) or use the **Write & Control Studio** supporting `FC05` (Single Coil), `FC06` (Single Register), `FC15` (Multiple Coils), `FC16` (Typed Multi-Register: `Float32`, `Double64`, `Int16/32/64`, `ASCII`, CSV arrays), and `FC22` (AND/OR Bitwise Mask Write) with automatic read-back verification and before/after audit logging.
 - **Rich Industrial Decoders:** 16-bit UInt/Int, 32-bit UInt/Int, **32-bit Float32 (2 registers)**, **64-bit Double64 (4 registers / 8 bytes)**, 64-bit Int64, Hex, Binary, and ASCII strings with configurable byte/word ordering (ABCD, DCBA, CDAB, BADC).
 - **PLC Notation & Tag Customization:** Supports standard PLC addressing (`00001` Coils, `10001` Discrete Inputs, `30001` Input Registers, `40001` Holding Registers) or 0-based raw protocol addressing. Customizable tag names and descriptions with persistent JSON workspace configuration.
 - **Industrial IPC / Low-Res Screen Ergonomics:** Starts maximized by default with responsive, scrollable toolbars designed for 1366x768 industrial touchscreen panels up to 4K displays.
@@ -282,6 +282,21 @@ ModScope includes a complete reference Modbus TCP Slave application located in [
 
 ---
 
+## Modbus Write Operations (Quick Write & Write Studio)
+
+ModScope defaults to **Read-Only Lock** enabled to safeguard live plant equipment. To write values to a Modbus slave or simulator:
+
+1. **Authorize Writes:** Uncheck **`Read-Only Lock`** (located in the top header, the Data Monitor Quick Write bar, or the Write & Control banner).
+2. **Option A — Inline Quick Write (from Data Monitor):**
+   - Click any Holding Register (`40001+`) or Coil (`00001+`) row in the Data Monitor grid to automatically load its PLC address, data type, endianness, and current value into the bottom **Quick Write** bar.
+   - Enter the new value (e.g., `125.75` for `Float32`, `0x1234` for `Hex`, `PUMP_1` for `ASCII String`, or `1` / `ON` for Coils) and click **Write & Verify**.
+3. **Option B — Full Write & Control Studio (Tab 2):**
+   - Click **`✏️ Write`** on any row or open the **Write & Control** tab.
+   - Choose Function Code (`Auto`, `FC05 Single Coil`, `FC06 Single Register`, `FC15 Multiple Coils`, `FC16 Multiple Registers`, or `FC22 Mask Write Register`), Data Type (`UInt16`, `Int16`, `Hex`, `Float32 (2 Regs)`, `Double64 (4 Regs)`, `Int32`, `UInt32`, `Int64`, `ASCII String`, `Register Array (CSV)`, or `Coil`), and Byte/Word Order (`ABCD`, `DCBA`, `CDAB`, `BADC`).
+   - Every write records previous value, new value, read-back verification status, and optional operator notes in the **Audit History** table.
+
+---
+
 ## Contributing & License
 
 Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
@@ -289,6 +304,6 @@ Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) and [C
 - **Author & Maintainer:** Bharat Sabne ([bharatsabne1991@gmail.com](mailto:bharatsabne1991@gmail.com))
 - **Security & Support:** [bharatsabne1991@gmail.com](mailto:bharatsabne1991@gmail.com) (see [SECURITY.md](SECURITY.md))
 - **NuGet Profile:** [https://www.nuget.org/profiles/bharatsabne](https://www.nuget.org/profiles/bharatsabne)
-- **Downloads:** [Standalone Executables](https://github.com/bharatsabne/ModScope#download-standalone-executables-v110) | [GitHub Releases](https://github.com/bharatsabne/ModScope/tree/master/releases)
+- **Downloads:** [Standalone Executables](https://github.com/bharatsabne/ModScope#download-standalone-executables-v120) | [GitHub Releases](https://github.com/bharatsabne/ModScope/tree/master/releases)
 
 Licensed under the permissive [MIT License](LICENSE).

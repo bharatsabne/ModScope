@@ -44,6 +44,13 @@ ushort[] registers = await master.ReadHoldingRegistersAsync(slaveId: 1, startAdd
 float temperature = ModbusDataConverter.ToSingle(registers[2], registers[3], EndiannessOrder.WordSwap);
 
 Console.WriteLine($"Temperature: {temperature:F2} °C");
+
+// Write a 32-bit Float (2 registers via FC16) and a 64-bit Double (4 registers via FC16)
+ushort[] setpointWords = ModbusDataConverter.FromSingle(75.5f, EndiannessOrder.WordSwap);
+await master.WriteMultipleRegistersAsync(slaveId: 1, startAddress: 10, values: setpointWords);
+
+ushort[] totalizerWords = ModbusDataConverter.FromDouble(125430.875, EndiannessOrder.BigEndian);
+await master.WriteMultipleRegistersAsync(slaveId: 1, startAddress: 20, values: totalizerWords);
 ```
 
 ## Quick Start: Modbus RTU (Serial RS-485)
@@ -70,11 +77,11 @@ ushort[] data = await master.ReadHoldingRegistersAsync(slaveId: 1, startAddress:
 
 Looking for the full graphical Modbus Diagnostic Studio & Protocol Analyzer? Download standalone executables (no .NET installation required):
 
-- **Windows x64:** [ModScope-v1.1.0-win-x64.zip](https://github.com/bharatsabne/ModScope/raw/master/releases/ModScope-v1.1.0-win-x64.zip)
-- **Linux x64:** [ModScope-v1.1.0-linux-x64.tar.gz](https://github.com/bharatsabne/ModScope/raw/master/releases/ModScope-v1.1.0-linux-x64.tar.gz)
-- **Linux ARM64:** [ModScope-v1.1.0-linux-arm64.tar.gz](https://github.com/bharatsabne/ModScope/raw/master/releases/ModScope-v1.1.0-linux-arm64.tar.gz)
-- **macOS (Apple Silicon):** [ModScope-v1.1.0-osx-arm64.zip](https://github.com/bharatsabne/ModScope/raw/master/releases/ModScope-v1.1.0-osx-arm64.zip)
-- **macOS (Intel):** [ModScope-v1.1.0-osx-x64.zip](https://github.com/bharatsabne/ModScope/raw/master/releases/ModScope-v1.1.0-osx-x64.zip)
+- **Windows x64:** [ModScope-v1.2.0-win-x64.zip](https://github.com/bharatsabne/ModScope/raw/master/releases/ModScope-v1.2.0-win-x64.zip)
+- **Linux x64:** [ModScope-v1.2.0-linux-x64.tar.gz](https://github.com/bharatsabne/ModScope/raw/master/releases/ModScope-v1.2.0-linux-x64.tar.gz)
+- **Linux ARM64:** [ModScope-v1.2.0-linux-arm64.tar.gz](https://github.com/bharatsabne/ModScope/raw/master/releases/ModScope-v1.2.0-linux-arm64.tar.gz)
+- **macOS (Apple Silicon):** [ModScope-v1.2.0-osx-arm64.zip](https://github.com/bharatsabne/ModScope/raw/master/releases/ModScope-v1.2.0-osx-arm64.zip)
+- **macOS (Intel):** [ModScope-v1.2.0-osx-x64.zip](https://github.com/bharatsabne/ModScope/raw/master/releases/ModScope-v1.2.0-osx-x64.zip)
 - **All Releases:** [https://github.com/bharatsabne/ModScope/tree/master/releases](https://github.com/bharatsabne/ModScope/tree/master/releases)
 
 ## Author & Support

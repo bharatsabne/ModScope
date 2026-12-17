@@ -5,6 +5,19 @@ All notable changes to the **ModScope** project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - 2026-12-17
+
+### Added
+- **Data Monitor Inline Quick Write Bar:** Click any row or the per-row `✏️ Write` button in Data Monitor to pre-fill target PLC/Raw address, data type, endianness, and current value, then write & verify without leaving live monitoring.
+- **Full Industrial Modbus Write Studio (`Write & Control` Tab):**
+  - Supports `FC05` (Write Single Coil), `FC06` (Write Single Register), `FC15` (Write Multiple Coils via CSV), `FC16` (Write Multiple Registers), and `FC22` (Bitwise AND/OR Mask Write Register).
+  - Typed multi-register encoding for `UInt16`, `Int16`, `Hex`, `Float32` (2 registers), `Double64` (4 registers), `Int32` (2 registers), `UInt32` (2 registers), `Int64` (4 registers), `ASCII String`, and comma-separated register arrays across all 4 endianness orders (`ABCD`, `DCBA`, `CDAB`, `BADC`).
+  - Dedicated `Force Coil ON (1)` and `Force Coil OFF (0)` quick action buttons.
+  - Optional operator work-order/audit notes and inline Recent Write & Verification Audit Trail table.
+  - Automatic read-back verification with immediate in-place Data Monitor synchronization and safety guard against accidental writes to read-only `1xxxx` / `3xxxx` input tables.
+- **Simulator Write Completeness:** Added `FC15` (Write Multiple Coils), `FC22` (Mask Write Register), and `FC23` (Read/Write Multiple Registers) to `ModbusSimulatorServer`.
+- **16-bit Signed/Unsigned Encoders:** Added `ModbusDataConverter.FromInt16` and `ModbusDataConverter.FromUInt16` with optional byte swap.
+
 ## [1.1.0] - 2026-10-11
 
 ### Added

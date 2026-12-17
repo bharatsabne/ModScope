@@ -46,7 +46,32 @@ public partial class MainWindowViewModel : ObservableObject
     private bool _isSimulatorRunning;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsWriteEnabled))]
+    [NotifyPropertyChangedFor(nameof(WriteAuthorizationText))]
+    [NotifyPropertyChangedFor(nameof(WriteAuthorizationBackground))]
+    [NotifyPropertyChangedFor(nameof(WriteAuthorizationForeground))]
     private bool _readOnlyMode = true;
+
+    public bool IsWriteEnabled => !ReadOnlyMode;
+    public string WriteAuthorizationText => ReadOnlyMode
+        ? "🔒 Read-Only Lock Active — Uncheck 'Read-Only Lock' to authorize Modbus writes"
+        : "🔓 Write Mode Authorized — Live Modbus writes enabled";
+    public string WriteAuthorizationBackground => ReadOnlyMode ? "#3B2811" : "#123524";
+    public string WriteAuthorizationForeground => ReadOnlyMode ? "#FBBF24" : "#34D399";
+
+    [ObservableProperty]
+    private int _selectedTabIndex;
+
+    [ObservableProperty]
+    private ModbusRegisterItem? _selectedRegisterItem;
+
+    partial void OnSelectedRegisterItemChanged(ModbusRegisterItem? value)
+    {
+        if (value != null)
+        {
+            PopulateWriteFieldsFromItem(value);
+        }
+    }
 
     [ObservableProperty]
     private string _connectionStatusText = "Disconnected";
@@ -110,6 +135,10 @@ public partial class MainWindowViewModel : ObservableObject
         {
             item.DisplayFormat = fmt;
         }
+        if (SelectedTableType != "Coil" && SelectedTableType != "DiscreteInput")
+        {
+            WriteDataType = MapDisplayFormatToWriteType(value);
+        }
     }
 
     partial void OnSelectedEndiannessChanged(string value)
@@ -119,6 +148,7 @@ public partial class MainWindowViewModel : ObservableObject
         {
             item.Endianness = end;
         }
+        WriteEndianness = value;
     }
 
     partial void OnSelectedAddressFormatChanged(string value)
@@ -132,13 +162,44 @@ public partial class MainWindowViewModel : ObservableObject
 
     // Write parameters
     [ObservableProperty]
-    private string _writeAddressText = "40001"; // Supports 40001 or raw
+    private string _writeAddressText = "40001"; // Supports 40001, 00001, or raw
 
     [ObservableProperty]
     private string _writeValueText = "0";
 
     [ObservableProperty]
-    private string _writeStatusMessage = string.Empty;
+    [NotifyPropertyChangedFor(nameof(IsMaskWriteMode))]
+    [NotifyPropertyChangedFor(nameof(IsStandardValueWriteMode))]
+    private string _writeFunctionCode = "Auto (By Type & Address)";
+
+    public bool IsMaskWriteMode => WriteFunctionCode.StartsWith("FC22", StringComparison.OrdinalIgnoreCase);
+    public bool IsStandardValueWriteMode => !IsMaskWriteMode;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsCoilWriteType))]
+    private string _writeDataType = "UInt16";
+
+    public bool IsCoilWriteType => WriteDataType.StartsWith("Coil", StringComparison.OrdinalIgnoreCase)
+                                   || WriteFunctionCode.StartsWith("FC05", StringComparison.OrdinalIgnoreCase)
+                                   || WriteFunctionCode.StartsWith("FC15", StringComparison.OrdinalIgnoreCase);
+
+    [ObservableProperty]
+    private string _writeEndianness = "Big-Endian (ABCD / MSB-LSB)";
+
+    [ObservableProperty]
+    private string _writeAndMaskText = "0xFFFF";
+
+    [ObservableProperty]
+    private string _writeOrMaskText = "0x0000";
+
+    [ObservableProperty]
+    private bool _verifyWriteReadBack = true;
+
+    [ObservableProperty]
+    private string _writeNotesText = string.Empty;
+
+    [ObservableProperty]
+    private string _writeStatusMessage = "Ready. Select any row or enter target address & value to write.";
 
     // Diagnostics & Discovery
     [ObservableProperty]
@@ -457,75 +518,278 @@ public partial class MainWindowViewModel : ObservableObject
         }
     }
 
+    private static string MapDisplayFormatToWriteType(string displayFormat)
+    {
+        return displayFormat switch
+        {
+            "Int16" => "Int16",
+            "Float32" => "Float32 (2 Regs)",
+            "Double64" => "Double64 (4 Regs)",
+            "Int32" => "Int32 (2 Regs)",
+            "UInt32" => "UInt32 (2 Regs)",
+            "Int64" => "Int64 (4 Regs)",
+            "ASCII" => "ASCII String",
+            "Hex" => "Hex",
+            _ => "UInt16"
+        };
+    }
+
+    private void PopulateWriteFieldsFromItem(ModbusRegisterItem item)
+    {
+        WriteAddressText = item.PlcAddress;
+        WriteEndianness = SelectedEndianness;
+
+        if (item.TableType == ModbusTableType.Coil)
+        {
+            WriteFunctionCode = "Auto (By Type & Address)";
+            WriteDataType = "Coil (ON/OFF or CSV)";
+            WriteValueText = item.BooleanValue ? "1" : "0";
+        }
+        else if (item.TableType == ModbusTableType.HoldingRegister)
+        {
+            WriteFunctionCode = "Auto (By Type & Address)";
+            WriteDataType = MapDisplayFormatToWriteType(SelectedDisplayFormat);
+            WriteValueText = SelectedDisplayFormat == "Hex" ? item.HexValue : item.FormattedValue;
+        }
+        else
+        {
+            WriteStatusMessage = $"Note: {item.PlcAddress} ({item.TableType}) is a read-only Modbus input table. Select a Holding Register (40001+) or Coil (00001+) to write.";
+        }
+    }
+
+    [RelayCommand]
+    public void PrepareRowWrite(ModbusRegisterItem? item)
+    {
+        if (item == null) return;
+        SelectedRegisterItem = item;
+        PopulateWriteFieldsFromItem(item);
+        if (item.TableType == ModbusTableType.HoldingRegister || item.TableType == ModbusTableType.Coil)
+        {
+            WriteStatusMessage = ReadOnlyMode
+                ? $"Loaded {item.PlcAddress} ({item.TagName}) into Quick Write. Uncheck 'Read-Only Lock' to authorize write."
+                : $"Loaded {item.PlcAddress} ({item.TagName}) — edit value and click Write & Verify.";
+        }
+    }
+
+    [RelayCommand]
+    public void OpenRowInWriteTab(ModbusRegisterItem? item)
+    {
+        if (item != null)
+        {
+            PrepareRowWrite(item);
+        }
+        SelectedTabIndex = 1;
+    }
+
+    [RelayCommand]
+    public async Task ForceCoilOnAsync()
+    {
+        WriteDataType = "Coil (ON/OFF or CSV)";
+        WriteValueText = "1";
+        await ExecuteWriteAsync();
+    }
+
+    [RelayCommand]
+    public async Task ForceCoilOffAsync()
+    {
+        WriteDataType = "Coil (ON/OFF or CSV)";
+        WriteValueText = "0";
+        await ExecuteWriteAsync();
+    }
+
     [RelayCommand]
     public async Task ExecuteWriteAsync()
     {
         if (!IsConnected || _master == null)
         {
-            WriteStatusMessage = "Cannot write: not connected.";
+            WriteStatusMessage = "Cannot write: not connected to a Modbus device or simulator.";
             return;
         }
 
         if (ReadOnlyMode)
         {
-            WriteStatusMessage = "Write Blocked: Read-Only Mode is active. Disable Read-Only Mode to authorize writes.";
+            WriteStatusMessage = "Write Blocked: Read-Only Lock is active. Uncheck 'Read-Only Lock' to authorize writes.";
             return;
         }
 
+        ushort rawAddr = 0;
         try
         {
-            WriteStatusMessage = "Writing...";
+            WriteStatusMessage = "Executing Modbus write...";
 
             var parsed = ModbusPlcAddressFormatter.ParseAddress(WriteAddressText);
-            ushort rawAddr = parsed.RawAddress;
+            rawAddr = parsed.RawAddress;
 
-            var table = parsed.InferredTable ?? (SelectedTableType == "Coil" ? ModbusTableType.Coil : ModbusTableType.HoldingRegister);
-
-            if (table == ModbusTableType.Coil)
+            // Block writes to strictly read-only Modbus tables when inferred from 1xxxx / 3xxxx notation in Auto mode
+            if (WriteFunctionCode.StartsWith("Auto", StringComparison.OrdinalIgnoreCase) &&
+                (parsed.InferredTable == ModbusTableType.InputRegister || parsed.InferredTable == ModbusTableType.DiscreteInput))
             {
-                bool val = WriteValueText == "1" || WriteValueText.Equals("true", StringComparison.OrdinalIgnoreCase) || WriteValueText.Equals("on", StringComparison.OrdinalIgnoreCase);
-                await _master.WriteSingleCoilAsync(SlaveId, rawAddr, val);
+                WriteStatusMessage = $"Write Rejected: {WriteAddressText} belongs to read-only {parsed.InferredTable}. Target Holding Registers (40001+) or Coils (00001+).";
+                return;
+            }
+
+            var endianness = ParseEndiannessOrder(WriteEndianness);
+            string customNote = string.IsNullOrWhiteSpace(WriteNotesText) ? string.Empty : $" | {WriteNotesText.Trim()}";
+
+            // 1. FC22: Mask Write Register
+            if (IsMaskWriteMode)
+            {
+                ushort andMask = ParseHexOrUInt16(WriteAndMaskText);
+                ushort orMask = ParseHexOrUInt16(WriteOrMaskText);
+
+                ushort? oldReg = await TryReadSingleHoldingRegisterAsync(SlaveId, rawAddr);
+                await _master.MaskWriteRegisterAsync(SlaveId, rawAddr, andMask, orMask);
+
+                bool verified = true;
+                string verifyDetail = "Mask write sent";
+                if (VerifyWriteReadBack)
+                {
+                    var readBack = await _master.ReadHoldingRegistersAsync(SlaveId, rawAddr, 1);
+                    if (readBack.Length > 0)
+                    {
+                        RefreshLocalRegisterItemsAfterWrite(rawAddr, readBack);
+                        if (oldReg.HasValue)
+                        {
+                            ushort expected = (ushort)((oldReg.Value & andMask) | (orMask & (~andMask)));
+                            verified = readBack[0] == expected;
+                            verifyDetail = verified
+                                ? $"Read-back verified (0x{oldReg.Value:X4} -> 0x{readBack[0]:X4})"
+                                : $"Read-back mismatch (expected 0x{expected:X4}, got 0x{readBack[0]:X4})";
+                        }
+                        else
+                        {
+                            verifyDetail = $"Read-back value: 0x{readBack[0]:X4} ({readBack[0]})";
+                        }
+                    }
+                }
 
                 _auditService.Log(new AuditLogEntry(
                     DateTime.UtcNow,
-                    "WriteSingleCoil",
+                    "MaskWriteRegister (FC22)",
                     SlaveId,
                     rawAddr,
-                    "Unknown",
-                    val.ToString(),
-                    true,
+                    oldReg.HasValue ? $"0x{oldReg.Value:X4}" : "Unknown",
+                    $"AND=0x{andMask:X4}, OR=0x{orMask:X4}",
+                    verified,
                     "Engineer",
-                    $"Manual UI Write (PLC {WriteAddressText})"));
+                    $"{verifyDetail} (Addr {WriteAddressText}){customNote}"));
 
-                WriteStatusMessage = $"Successfully wrote Coil {WriteAddressText} (Raw {rawAddr}) = {val}";
+                WriteStatusMessage = $"Success [FC22]: Mask Write at {WriteAddressText} (Raw {rawAddr}) — {verifyDetail}";
+                SyncAuditLogs();
+                return;
+            }
+
+            // 2. Determine whether target is Coil(s) or Holding Register(s)
+            bool isCoilOperation =
+                WriteFunctionCode.StartsWith("FC05", StringComparison.OrdinalIgnoreCase) ||
+                WriteFunctionCode.StartsWith("FC15", StringComparison.OrdinalIgnoreCase) ||
+                (WriteFunctionCode.StartsWith("Auto", StringComparison.OrdinalIgnoreCase) &&
+                 (parsed.InferredTable == ModbusTableType.Coil ||
+                  WriteDataType.StartsWith("Coil", StringComparison.OrdinalIgnoreCase) ||
+                  (parsed.InferredTable == null && SelectedTableType == "Coil" && WriteDataType == "UInt16" && IsBooleanToken(WriteValueText))));
+
+            if (isCoilOperation)
+            {
+                bool[] coilValues = ParseCoilValues(WriteValueText);
+                if (WriteFunctionCode.StartsWith("FC05", StringComparison.OrdinalIgnoreCase) && coilValues.Length > 1)
+                {
+                    WriteStatusMessage = "FC05 writes a single coil only. Use 'Auto' or 'FC15 - Write Multiple Coils' for comma-separated coils.";
+                    return;
+                }
+
+                string oldCoilStr = await TryReadOldCoilsStringAsync(SlaveId, rawAddr, (ushort)coilValues.Length);
+                bool useMultiCoil = WriteFunctionCode.StartsWith("FC15", StringComparison.OrdinalIgnoreCase) || coilValues.Length > 1;
+
+                if (useMultiCoil)
+                {
+                    await _master.WriteMultipleCoilsAsync(SlaveId, rawAddr, coilValues);
+                }
+                else
+                {
+                    await _master.WriteSingleCoilAsync(SlaveId, rawAddr, coilValues[0]);
+                }
+
+                bool verified = true;
+                string verifyText = "Write sent";
+                if (VerifyWriteReadBack)
+                {
+                    var verifyCoils = await _master.ReadCoilsAsync(SlaveId, rawAddr, (ushort)coilValues.Length);
+                    verified = verifyCoils.Length == coilValues.Length && verifyCoils.SequenceEqual(coilValues);
+                    RefreshLocalCoilItemsAfterWrite(rawAddr, verifyCoils);
+                    verifyText = verified ? "Read-back verified" : "Read-back mismatch";
+                }
+
+                string formattedCoils = string.Join(",", coilValues.Select(c => c ? "ON(1)" : "OFF(0)"));
+                string opName = useMultiCoil ? $"WriteMultipleCoils (FC15 x{coilValues.Length})" : "WriteSingleCoil (FC05)";
+
+                _auditService.Log(new AuditLogEntry(
+                    DateTime.UtcNow,
+                    opName,
+                    SlaveId,
+                    rawAddr,
+                    oldCoilStr,
+                    formattedCoils,
+                    verified,
+                    "Engineer",
+                    $"{verifyText} (PLC {WriteAddressText}){customNote}"));
+
+                WriteStatusMessage = verified
+                    ? $"Success [{(useMultiCoil ? "FC15" : "FC05")}]: Wrote & Verified Coil(s) at {WriteAddressText} (Raw {rawAddr}) = {formattedCoils}"
+                    : $"Warning [{(useMultiCoil ? "FC15" : "FC05")}]: Write sent to {WriteAddressText} but read-back did not match.";
+
+                SyncAuditLogs();
+                return;
+            }
+
+            // 3. Holding Register Write (FC06 Single Register / FC16 Multiple Registers for Float32, Double64, Int32, Int64, ASCII, CSV)
+            ushort[] words = EncodeRegisterWriteWords(WriteValueText, WriteDataType, endianness);
+            if (WriteFunctionCode.StartsWith("FC06", StringComparison.OrdinalIgnoreCase) && words.Length > 1)
+            {
+                WriteStatusMessage = $"FC06 supports 1 register (16-bit) only, while '{WriteDataType}' requires {words.Length} registers. Select 'Auto' or 'FC16 - Write Multiple Registers'.";
+                return;
+            }
+
+            string oldRegStr = await TryReadOldRegistersStringAsync(SlaveId, rawAddr, (ushort)words.Length);
+            bool useFc16 = WriteFunctionCode.StartsWith("FC16", StringComparison.OrdinalIgnoreCase) || words.Length > 1;
+
+            if (useFc16)
+            {
+                await _master.WriteMultipleRegistersAsync(SlaveId, rawAddr, words);
             }
             else
             {
-                ushort val = ushort.Parse(WriteValueText.StartsWith("0x", StringComparison.OrdinalIgnoreCase)
-                    ? Convert.ToUInt16(WriteValueText, 16).ToString()
-                    : WriteValueText);
-
-                await _master.WriteSingleRegisterAsync(SlaveId, rawAddr, val);
-
-                // Read-Back Verification
-                var verify = await _master.ReadHoldingRegistersAsync(SlaveId, rawAddr, 1);
-                bool verified = verify.Length > 0 && verify[0] == val;
-
-                _auditService.Log(new AuditLogEntry(
-                    DateTime.UtcNow,
-                    "WriteSingleRegister",
-                    SlaveId,
-                    rawAddr,
-                    "Unknown",
-                    $"0x{val:X4}",
-                    verified,
-                    "Engineer",
-                    verified ? "Read-back verified" : "Read-back mismatch"));
-
-                WriteStatusMessage = verified
-                    ? $"Success: Wrote & Verified Reg {WriteAddressText} (Raw {rawAddr}) = 0x{val:X4} ({val})"
-                    : $"Warning: Write sent but read-back returned 0x{verify.FirstOrDefault():X4}";
+                await _master.WriteSingleRegisterAsync(SlaveId, rawAddr, words[0]);
             }
+
+            bool regVerified = true;
+            string regVerifyNote = "Write sent (verification skipped)";
+            if (VerifyWriteReadBack)
+            {
+                var verifyRegs = await _master.ReadHoldingRegistersAsync(SlaveId, rawAddr, (ushort)words.Length);
+                regVerified = verifyRegs.Length == words.Length && verifyRegs.SequenceEqual(words);
+                RefreshLocalRegisterItemsAfterWrite(rawAddr, verifyRegs);
+                regVerifyNote = regVerified
+                    ? "Read-back verified"
+                    : $"Read-back mismatch (got [{string.Join(", ", verifyRegs.Select(r => $"0x{r:X4}"))}])";
+            }
+
+            string hexWords = string.Join(" ", words.Select(w => $"0x{w:X4}"));
+            string regOpName = useFc16 ? $"WriteMultipleRegisters (FC16 x{words.Length})" : "WriteSingleRegister (FC06)";
+
+            _auditService.Log(new AuditLogEntry(
+                DateTime.UtcNow,
+                regOpName,
+                SlaveId,
+                rawAddr,
+                oldRegStr,
+                $"{WriteValueText} [{hexWords}]",
+                regVerified,
+                "Engineer",
+                $"{regVerifyNote} | Type={WriteDataType}, Order={endianness} (Addr {WriteAddressText}){customNote}"));
+
+            WriteStatusMessage = regVerified
+                ? $"Success [{(useFc16 ? "FC16" : "FC06")}]: Wrote {WriteDataType} '{WriteValueText}' ({words.Length} reg{(words.Length > 1 ? "s" : "")}: {hexWords}) to {WriteAddressText} (Raw {rawAddr}) — {regVerifyNote}"
+                : $"Warning [{(useFc16 ? "FC16" : "FC06")}]: Wrote to {WriteAddressText} but {regVerifyNote}";
 
             SyncAuditLogs();
         }
@@ -536,13 +800,209 @@ public partial class MainWindowViewModel : ObservableObject
                 DateTime.UtcNow,
                 "WriteError",
                 SlaveId,
-                0,
+                rawAddr,
                 "-",
                 WriteValueText,
                 false,
                 "Engineer",
                 ex.Message));
             SyncAuditLogs();
+        }
+    }
+
+    public static ushort[] EncodeRegisterWriteWords(string valueText, string dataType, EndiannessOrder endianness)
+    {
+        if (dataType.StartsWith("ASCII", StringComparison.OrdinalIgnoreCase))
+        {
+            string text = valueText ?? string.Empty;
+            int regCount = Math.Max(1, (text.Length + 1) / 2);
+            return ModbusDataConverter.FromAsciiString(text, regCount, endianness == EndiannessOrder.ByteSwap);
+        }
+
+        string trimmed = (valueText ?? string.Empty).Trim();
+        if (string.IsNullOrEmpty(trimmed))
+            throw new FormatException("Enter a value to write.");
+
+        bool byteSwap = endianness == EndiannessOrder.ByteSwap;
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+
+        if (dataType.StartsWith("Float32", StringComparison.OrdinalIgnoreCase))
+        {
+            float f = float.Parse(trimmed, inv);
+            return ModbusDataConverter.FromSingle(f, endianness);
+        }
+
+        if (dataType.StartsWith("Double64", StringComparison.OrdinalIgnoreCase))
+        {
+            double d = double.Parse(trimmed, inv);
+            return ModbusDataConverter.FromDouble(d, endianness);
+        }
+
+        if (dataType.StartsWith("Int32", StringComparison.OrdinalIgnoreCase))
+        {
+            int i32 = int.Parse(trimmed, inv);
+            return ModbusDataConverter.FromInt32(i32, endianness);
+        }
+
+        if (dataType.StartsWith("UInt32", StringComparison.OrdinalIgnoreCase))
+        {
+            uint u32 = trimmed.StartsWith("0x", StringComparison.OrdinalIgnoreCase)
+                ? Convert.ToUInt32(trimmed[2..], 16)
+                : uint.Parse(trimmed, inv);
+            return ModbusDataConverter.FromUInt32(u32, endianness);
+        }
+
+        if (dataType.StartsWith("Int64", StringComparison.OrdinalIgnoreCase))
+        {
+            long i64 = long.Parse(trimmed, inv);
+            return ModbusDataConverter.FromInt64(i64, endianness);
+        }
+
+        if (dataType.StartsWith("Int16", StringComparison.OrdinalIgnoreCase))
+        {
+            var tokens = SplitCsvTokens(trimmed);
+            return tokens.Select(t => ModbusDataConverter.FromInt16(short.Parse(t, inv), byteSwap)).ToArray();
+        }
+
+        // UInt16, Hex, or Register Array (CSV)
+        var rawTokens = SplitCsvTokens(trimmed);
+        return rawTokens.Select(t => ModbusDataConverter.FromUInt16(ParseHexOrUInt16(t), byteSwap)).ToArray();
+    }
+
+    private static string[] SplitCsvTokens(string input)
+    {
+        var tokens = input.Split([',', ';'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        return tokens.Length > 0 ? tokens : [input.Trim()];
+    }
+
+    private static ushort ParseHexOrUInt16(string text)
+    {
+        string t = text.Trim();
+        if (t.StartsWith("0x", StringComparison.OrdinalIgnoreCase))
+            return Convert.ToUInt16(t[2..], 16);
+        if (t.StartsWith("0b", StringComparison.OrdinalIgnoreCase))
+            return Convert.ToUInt16(t[2..], 2);
+        return ushort.Parse(t, System.Globalization.CultureInfo.InvariantCulture);
+    }
+
+    private static bool IsBooleanToken(string text)
+    {
+        string t = (text ?? string.Empty).Trim();
+        return t.Equals("true", StringComparison.OrdinalIgnoreCase) ||
+               t.Equals("false", StringComparison.OrdinalIgnoreCase) ||
+               t.Equals("on", StringComparison.OrdinalIgnoreCase) ||
+               t.Equals("off", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static bool[] ParseCoilValues(string text)
+    {
+        var tokens = SplitCsvTokens(text ?? string.Empty);
+        bool[] result = new bool[tokens.Length];
+        for (int i = 0; i < tokens.Length; i++)
+        {
+            string t = tokens[i].Trim();
+            if (t == "1" || t.Equals("true", StringComparison.OrdinalIgnoreCase) || t.Equals("on", StringComparison.OrdinalIgnoreCase) || t.Equals("high", StringComparison.OrdinalIgnoreCase))
+                result[i] = true;
+            else if (t == "0" || t.Equals("false", StringComparison.OrdinalIgnoreCase) || t.Equals("off", StringComparison.OrdinalIgnoreCase) || t.Equals("low", StringComparison.OrdinalIgnoreCase))
+                result[i] = false;
+            else
+                throw new FormatException($"Invalid coil value '{t}'. Use 1/0, ON/OFF, or TRUE/FALSE.");
+        }
+        return result;
+    }
+
+    private static EndiannessOrder ParseEndiannessOrder(string endiannessText)
+    {
+        if (endiannessText.Contains("Little-Endian", StringComparison.OrdinalIgnoreCase))
+            return EndiannessOrder.LittleEndian;
+        if (endiannessText.Contains("Word-Swap", StringComparison.OrdinalIgnoreCase))
+            return EndiannessOrder.WordSwap;
+        if (endiannessText.Contains("Byte-Swap", StringComparison.OrdinalIgnoreCase))
+            return EndiannessOrder.ByteSwap;
+        return EndiannessOrder.BigEndian;
+    }
+
+    private async Task<ushort?> TryReadSingleHoldingRegisterAsync(byte slaveId, ushort addr)
+    {
+        try
+        {
+            if (_master == null) return null;
+            var res = await _master.ReadHoldingRegistersAsync(slaveId, addr, 1);
+            return res.Length > 0 ? res[0] : null;
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    private async Task<string> TryReadOldRegistersStringAsync(byte slaveId, ushort startAddr, ushort count)
+    {
+        try
+        {
+            if (_master == null) return "Unknown";
+            var res = await _master.ReadHoldingRegistersAsync(slaveId, startAddr, count);
+            return res.Length > 0 ? string.Join(" ", res.Select(r => $"0x{r:X4}")) : "Unknown";
+        }
+        catch
+        {
+            return "Unknown";
+        }
+    }
+
+    private async Task<string> TryReadOldCoilsStringAsync(byte slaveId, ushort startAddr, ushort count)
+    {
+        try
+        {
+            if (_master == null) return "Unknown";
+            var res = await _master.ReadCoilsAsync(slaveId, startAddr, count);
+            return res.Length > 0 ? string.Join(",", res.Select(c => c ? "ON(1)" : "OFF(0)")) : "Unknown";
+        }
+        catch
+        {
+            return "Unknown";
+        }
+    }
+
+    private void RefreshLocalRegisterItemsAfterWrite(ushort startAddr, ushort[] verifiedWords)
+    {
+        if (RegisterItems.Count == 0) return;
+
+        for (int w = 0; w < verifiedWords.Length; w++)
+        {
+            ushort addr = (ushort)(startAddr + w);
+            var match = RegisterItems.FirstOrDefault(r => r.TableType == ModbusTableType.HoldingRegister && r.Address == addr);
+            if (match != null)
+            {
+                match.RawValue = verifiedWords[w];
+                match.LastUpdated = DateTime.UtcNow;
+            }
+        }
+
+        // Re-link adjacent lookahead words across RegisterItems so 32-bit/64-bit decoded values update immediately
+        for (int i = 0; i < RegisterItems.Count; i++)
+        {
+            if (RegisterItems[i].TableType != ModbusTableType.HoldingRegister) continue;
+            ushort w1 = (i + 1 < RegisterItems.Count) ? RegisterItems[i + 1].RawValue : RegisterItems[i].NextWord1;
+            ushort w2 = (i + 2 < RegisterItems.Count) ? RegisterItems[i + 2].RawValue : RegisterItems[i].NextWord2;
+            ushort w3 = (i + 3 < RegisterItems.Count) ? RegisterItems[i + 3].RawValue : RegisterItems[i].NextWord3;
+            RegisterItems[i].UpdateAdjacentRegisters(w1, w2, w3);
+        }
+    }
+
+    private void RefreshLocalCoilItemsAfterWrite(ushort startAddr, bool[] verifiedCoils)
+    {
+        for (int c = 0; c < verifiedCoils.Length; c++)
+        {
+            ushort addr = (ushort)(startAddr + c);
+            var match = RegisterItems.FirstOrDefault(r => r.TableType == ModbusTableType.Coil && r.Address == addr);
+            if (match != null)
+            {
+                match.BooleanValue = verifiedCoils[c];
+                match.RawValue = verifiedCoils[c] ? (ushort)1 : (ushort)0;
+                match.FormattedValue = verifiedCoils[c] ? "ON" : "OFF";
+                match.LastUpdated = DateTime.UtcNow;
+            }
         }
     }
 

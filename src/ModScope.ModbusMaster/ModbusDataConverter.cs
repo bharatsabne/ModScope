@@ -53,6 +53,25 @@ public static class ModbusDataConverter
     }
 
     /// <summary>
+    /// Converts a signed 16-bit integer (Int16) into a 16-bit Modbus register word with optional byte swap.
+    /// </summary>
+    public static ushort FromInt16(short value, bool byteSwap = false)
+    {
+        ushort raw = unchecked((ushort)value);
+        if (!byteSwap) return raw;
+        return (ushort)(((raw & 0xFF) << 8) | ((raw >> 8) & 0xFF));
+    }
+
+    /// <summary>
+    /// Converts an unsigned 16-bit integer (UInt16) into a 16-bit Modbus register word with optional byte swap.
+    /// </summary>
+    public static ushort FromUInt16(ushort value, bool byteSwap = false)
+    {
+        if (!byteSwap) return value;
+        return (ushort)(((value & 0xFF) << 8) | ((value >> 8) & 0xFF));
+    }
+
+    /// <summary>
     /// Converts two 16-bit registers to a 32-bit signed integer (Int32) using the specified byte/word order.
     /// </summary>
     public static int ToInt32(ushort reg1, ushort reg2, EndiannessOrder order = EndiannessOrder.BigEndian)

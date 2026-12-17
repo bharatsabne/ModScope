@@ -1,6 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:ModScope.App.ViewModels"
+        xmlns:models="using:ModScope.Core.Models"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d" d:DesignWidth="1366" d:DesignHeight="768"
@@ -191,11 +192,11 @@
         </Border>
 
         <!-- LAYER 4: Main Workspace Area -->
-        <TabControl Grid.Row="3" Background="#181A24" Margin="6" Padding="0">
+        <TabControl Grid.Row="3" SelectedIndex="{Binding SelectedTabIndex}" Background="#181A24" Margin="6" Padding="0">
 
             <!-- TAB 1: Register Monitor & Polling -->
             <TabItem Header="Data Monitor" FontSize="13">
-                <Grid RowDefinitions="Auto, *" Margin="4">
+                <Grid RowDefinitions="Auto, *, Auto" Margin="4">
 
                     <!-- Polling Controls Bar: Grouped Ergonomically -->
                     <Border Grid.Row="0" Background="#212635" Padding="8,6" CornerRadius="4" Margin="0,0,0,6">
@@ -264,9 +265,11 @@
                         </ScrollViewer>
                     </Border>
 
-                    <!-- Registers DataGrid: Supports editable user tags and PLC address display -->
+                    <!-- Registers DataGrid: Supports editable user tags, PLC address display, and row selection for Quick Write -->
                     <Border Grid.Row="1" Background="#13151D" BorderBrush="#2C3244" BorderThickness="1" CornerRadius="4">
-                        <DataGrid ItemsSource="{Binding RegisterItems}" AutoGenerateColumns="False"
+                        <DataGrid ItemsSource="{Binding RegisterItems}"
+                                  SelectedItem="{Binding SelectedRegisterItem}"
+                                  AutoGenerateColumns="False"
                                   GridLinesVisibility="All" HeadersVisibility="Column"
                                   Background="Transparent">
                             <DataGrid.Columns>
@@ -275,15 +278,85 @@
                                 <!-- Protocol Zero-Based Address -->
                                 <DataGridTextColumn Header="Raw Addr" Binding="{Binding Address}" IsReadOnly="True" Width="75"/>
                                 <!-- User Editable Tag Name -->
-                                <DataGridTextColumn Header="Tag Name (Editable)" Binding="{Binding TagName}" IsReadOnly="False" Width="160"/>
+                                <DataGridTextColumn Header="Tag Name (Editable)" Binding="{Binding TagName}" IsReadOnly="False" Width="155"/>
                                 <DataGridTextColumn Header="Decoded / Formatted" Binding="{Binding FormattedValue}" IsReadOnly="True" Width="140"/>
                                 <DataGridTextColumn Header="Raw (Dec)" Binding="{Binding RawValue}" IsReadOnly="True" Width="85"/>
                                 <DataGridTextColumn Header="Hex" Binding="{Binding HexValue}" IsReadOnly="True" Width="85"/>
                                 <DataGridTextColumn Header="Binary (Bits)" Binding="{Binding BinaryValue}" IsReadOnly="True" Width="140"/>
+                                <!-- Quick Write Action Button -->
+                                <DataGridTemplateColumn Header="Write" Width="82" IsReadOnly="True">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate x:DataType="models:ModbusRegisterItem">
+                                            <Button Content="✏️ Write"
+                                                    Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OpenRowInWriteTabCommand}"
+                                                    CommandParameter="{Binding}"
+                                                    Height="22" Padding="7,0" Margin="4,1"
+                                                    HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                    Background="#1E3A5F" Foreground="#7DD3FC" FontSize="11"
+                                                    ToolTip.Tip="Open this address in Write &amp; Control Studio"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
                                 <!-- User Editable Description -->
                                 <DataGridTextColumn Header="Description (Editable)" Binding="{Binding Description}" IsReadOnly="False" Width="*"/>
                             </DataGrid.Columns>
                         </DataGrid>
+                    </Border>
+
+                    <!-- Inline Quick Write Bar: Docked at bottom of Data Monitor for fast commissioning -->
+                    <Border Grid.Row="2" Background="#1D2231" BorderBrush="#2C344A" BorderThickness="1" CornerRadius="4" Padding="8,6" Margin="0,6,0,0">
+                        <StackPanel Spacing="5">
+                            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                    <TextBlock Text="⚡ Quick Write:" Foreground="#38BDF8" FontWeight="Bold" FontSize="12" VerticalAlignment="Center"/>
+
+                                    <TextBlock Text="Addr:" Foreground="#94A3B8" FontSize="12" VerticalAlignment="Center"/>
+                                    <TextBox Text="{Binding WriteAddressText}" Width="82" Height="26" FontSize="12" VerticalContentAlignment="Center"
+                                             ToolTip.Tip="Click any row above or enter PLC address (40001, 00001) or raw 0-based address"/>
+
+                                    <TextBlock Text="Type:" Foreground="#94A3B8" FontSize="12" VerticalAlignment="Center"/>
+                                    <ComboBox SelectedItem="{Binding WriteDataType}" Width="155" Height="26" FontSize="12">
+                                        <x:String>UInt16</x:String>
+                                        <x:String>Int16</x:String>
+                                        <x:String>Hex</x:String>
+                                        <x:String>Float32 (2 Regs)</x:String>
+                                        <x:String>Double64 (4 Regs)</x:String>
+                                        <x:String>Int32 (2 Regs)</x:String>
+                                        <x:String>UInt32 (2 Regs)</x:String>
+                                        <x:String>Int64 (4 Regs)</x:String>
+                                        <x:String>ASCII String</x:String>
+                                        <x:String>Register Array (CSV)</x:String>
+                                        <x:String>Coil (ON/OFF or CSV)</x:String>
+                                    </ComboBox>
+
+                                    <TextBlock Text="Value:" Foreground="#94A3B8" FontSize="12" VerticalAlignment="Center"/>
+                                    <TextBox Text="{Binding WriteValueText}" Width="140" Height="26" FontSize="12" VerticalContentAlignment="Center"
+                                             ToolTip.Tip="Enter numeric, hex (0x1234), float (123.45), ASCII text, or CSV values (100,200)"/>
+
+                                    <Rectangle Width="1" Height="18" Fill="#374151" VerticalAlignment="Center"/>
+
+                                    <CheckBox IsChecked="{Binding ReadOnlyMode}" Foreground="#F59E0B" FontWeight="SemiBold"
+                                              VerticalAlignment="Center" FontSize="12"
+                                              ToolTip.Tip="Uncheck Read-Only Lock to authorize Modbus writes">
+                                        Read-Only Lock
+                                    </CheckBox>
+
+                                    <Button Command="{Binding ExecuteWriteCommand}"
+                                            IsEnabled="{Binding IsWriteEnabled}"
+                                            Content="Write &amp; Verify"
+                                            Height="26" Padding="12,0"
+                                            Background="#DC2626" Foreground="White" FontWeight="Bold" FontSize="12"
+                                            ToolTip.Tip="Write value to Modbus slave and verify via read-back"/>
+
+                                    <Button Command="{Binding OpenRowInWriteTabCommand}"
+                                            Content="Advanced (FC15/16/22)..."
+                                            Height="26" Padding="10,0"
+                                            Background="#334155" Foreground="#E2E8F0" FontSize="11"/>
+                                </StackPanel>
+                            </ScrollViewer>
+
+                            <TextBlock Text="{Binding WriteStatusMessage}" Foreground="#FCD34D" FontSize="11" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
                     </Border>
                 </Grid>
             </TabItem>
@@ -291,30 +364,145 @@
             <!-- TAB 2: Write Controls & Read-back Verification -->
             <TabItem Header="Write &amp; Control" FontSize="13">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
-                    <Grid Margin="12" MaxWidth="720" HorizontalAlignment="Left">
+                    <StackPanel Margin="10" Spacing="10">
+
+                        <!-- Safety & Authorization Status Banner -->
+                        <Border Background="{Binding WriteAuthorizationBackground}" BorderBrush="#374151" BorderThickness="1" CornerRadius="6" Padding="12,8">
+                            <Grid ColumnDefinitions="*, Auto">
+                                <TextBlock Grid.Column="0" Text="{Binding WriteAuthorizationText}"
+                                           Foreground="{Binding WriteAuthorizationForeground}"
+                                           FontWeight="SemiBold" FontSize="12" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                                <CheckBox Grid.Column="1" IsChecked="{Binding ReadOnlyMode}"
+                                          Foreground="#F59E0B" FontWeight="Bold" FontSize="12" VerticalAlignment="Center" Margin="12,0,0,0">
+                                    Read-Only Lock
+                                </CheckBox>
+                            </Grid>
+                        </Border>
+
+                        <!-- Main Write Studio Form -->
                         <Border Background="#212635" Padding="16" CornerRadius="6" BorderBrush="#2C3244" BorderThickness="1">
                             <StackPanel Spacing="12">
-                                <TextBlock Text="Write Register / Coil (Explicit Authorization Required)" FontWeight="Bold" FontSize="15" Foreground="#38BDF8"/>
-                                <TextBlock Text="Enter either PLC notation (e.g. 40001, 00001) or raw zero-based address (e.g. 0). Writes are guarded by Read-Only Lock." Foreground="#94A3B8" TextWrapping="Wrap" FontSize="12"/>
+                                <TextBlock Text="Modbus Write Studio — Coils, Typed Multi-Register &amp; Bitwise Mask Writes"
+                                           FontWeight="Bold" FontSize="15" Foreground="#38BDF8"/>
+                                <TextBlock Text="Supports FC05 (Single Coil), FC06 (Single Register), FC15 (Multiple Coils), FC16 (Multiple Registers: Float32, Double64, Int32, Int64, ASCII, CSV), and FC22 (Mask Write Register) with automatic read-back verification and tamper-evident audit logging."
+                                           Foreground="#94A3B8" TextWrapping="Wrap" FontSize="12"/>
 
-                                <Grid ColumnDefinitions="140, *" RowDefinitions="Auto, Auto, Auto" Margin="0,8">
-                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Target Address (PLC/Raw):" VerticalAlignment="Center" Foreground="#CBD5E1" FontSize="12"/>
-                                    <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding WriteAddressText}" Width="160" Height="28" HorizontalAlignment="Left" Margin="0,4" FontSize="12"/>
+                                <Grid ColumnDefinitions="175, 250, 24, 155, *" RowDefinitions="Auto, Auto, Auto, Auto, Auto, Auto" Margin="0,4">
+                                    <!-- Row 0: Slave ID & Function Code -->
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Target Slave ID:" VerticalAlignment="Center" Foreground="#CBD5E1" FontSize="12" Margin="0,4"/>
+                                    <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding SlaveId}" Width="90" Height="28" HorizontalAlignment="Left" Margin="0,4" FontSize="12" VerticalContentAlignment="Center"/>
 
-                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Value to Write:" VerticalAlignment="Center" Foreground="#CBD5E1" FontSize="12"/>
-                                    <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding WriteValueText}" Width="160" Height="28" HorizontalAlignment="Left" Margin="0,4" FontSize="12"/>
+                                    <TextBlock Grid.Row="0" Grid.Column="3" Text="Function Code:" VerticalAlignment="Center" Foreground="#CBD5E1" FontSize="12" Margin="0,4"/>
+                                    <ComboBox Grid.Row="0" Grid.Column="4" SelectedItem="{Binding WriteFunctionCode}" Width="245" Height="28" HorizontalAlignment="Left" Margin="0,4" FontSize="12">
+                                        <x:String>Auto (By Type &amp; Address)</x:String>
+                                        <x:String>FC05 - Write Single Coil</x:String>
+                                        <x:String>FC06 - Write Single Register</x:String>
+                                        <x:String>FC15 - Write Multiple Coils</x:String>
+                                        <x:String>FC16 - Write Multiple Registers</x:String>
+                                        <x:String>FC22 - Mask Write Register</x:String>
+                                    </ComboBox>
 
-                                    <Button Grid.Row="2" Grid.Column="1" Command="{Binding ExecuteWriteCommand}"
-                                            Content="Authorize &amp; Execute Write" Height="32" Padding="16,0" Margin="0,10,0,0"
-                                            Background="#DC2626" Foreground="White" FontWeight="Bold" FontSize="12"/>
+                                    <!-- Row 1: Target Address & Data Type -->
+                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Target Address (PLC / Raw):" VerticalAlignment="Center" Foreground="#CBD5E1" FontSize="12" Margin="0,4"/>
+                                    <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding WriteAddressText}" Width="180" Height="28" HorizontalAlignment="Left" Margin="0,4" FontSize="12" VerticalContentAlignment="Center"
+                                             ToolTip.Tip="Examples: 40001 (Holding Reg 0), 00001 (Coil 0), or raw 0"/>
+
+                                    <TextBlock Grid.Row="1" Grid.Column="3" Text="Data Type:" IsVisible="{Binding IsStandardValueWriteMode}" VerticalAlignment="Center" Foreground="#CBD5E1" FontSize="12" Margin="0,4"/>
+                                    <ComboBox Grid.Row="1" Grid.Column="4" SelectedItem="{Binding WriteDataType}" IsVisible="{Binding IsStandardValueWriteMode}" Width="245" Height="28" HorizontalAlignment="Left" Margin="0,4" FontSize="12">
+                                        <x:String>UInt16</x:String>
+                                        <x:String>Int16</x:String>
+                                        <x:String>Hex</x:String>
+                                        <x:String>Float32 (2 Regs)</x:String>
+                                        <x:String>Double64 (4 Regs)</x:String>
+                                        <x:String>Int32 (2 Regs)</x:String>
+                                        <x:String>UInt32 (2 Regs)</x:String>
+                                        <x:String>Int64 (4 Regs)</x:String>
+                                        <x:String>ASCII String</x:String>
+                                        <x:String>Register Array (CSV)</x:String>
+                                        <x:String>Coil (ON/OFF or CSV)</x:String>
+                                    </ComboBox>
+
+                                    <!-- Row 2: Value to Write & Endianness (Standard Mode) -->
+                                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Value to Write:" IsVisible="{Binding IsStandardValueWriteMode}" VerticalAlignment="Center" Foreground="#CBD5E1" FontSize="12" Margin="0,4"/>
+                                    <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding WriteValueText}" IsVisible="{Binding IsStandardValueWriteMode}" Width="235" Height="28" HorizontalAlignment="Left" Margin="0,4" FontSize="12" VerticalContentAlignment="Center"
+                                             ToolTip.Tip="Single value (e.g. 123.45, 0x1234, MODBUS) or comma-separated list (100, 200, 300 or 1, 0, 1)"/>
+
+                                    <TextBlock Grid.Row="2" Grid.Column="3" Text="Byte / Word Order:" IsVisible="{Binding IsStandardValueWriteMode}" VerticalAlignment="Center" Foreground="#CBD5E1" FontSize="12" Margin="0,4"/>
+                                    <ComboBox Grid.Row="2" Grid.Column="4" SelectedItem="{Binding WriteEndianness}" IsVisible="{Binding IsStandardValueWriteMode}" Width="245" Height="28" HorizontalAlignment="Left" Margin="0,4" FontSize="12">
+                                        <x:String>Big-Endian (ABCD / MSB-LSB)</x:String>
+                                        <x:String>Little-Endian (DCBA / LSB-MSB)</x:String>
+                                        <x:String>Word-Swap (CDAB)</x:String>
+                                        <x:String>Byte-Swap (BADC)</x:String>
+                                    </ComboBox>
+
+                                    <!-- Row 3: FC22 Bitwise Mask Controls (Visible only in FC22 mode) -->
+                                    <TextBlock Grid.Row="3" Grid.Column="0" Text="AND Mask (Hex/Dec):" IsVisible="{Binding IsMaskWriteMode}" VerticalAlignment="Center" Foreground="#CBD5E1" FontSize="12" Margin="0,4"/>
+                                    <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding WriteAndMaskText}" IsVisible="{Binding IsMaskWriteMode}" Width="180" Height="28" HorizontalAlignment="Left" Margin="0,4" FontSize="12" VerticalContentAlignment="Center"
+                                             ToolTip.Tip="Result = (Current AND AndMask) OR (OrMask AND NOT AndMask)"/>
+
+                                    <TextBlock Grid.Row="3" Grid.Column="3" Text="OR Mask (Hex/Dec):" IsVisible="{Binding IsMaskWriteMode}" VerticalAlignment="Center" Foreground="#CBD5E1" FontSize="12" Margin="0,4"/>
+                                    <TextBox Grid.Row="3" Grid.Column="4" Text="{Binding WriteOrMaskText}" IsVisible="{Binding IsMaskWriteMode}" Width="180" Height="28" HorizontalAlignment="Left" Margin="0,4" FontSize="12" VerticalContentAlignment="Center"/>
+
+                                    <!-- Row 4: Verification & Operator Audit Notes -->
+                                    <TextBlock Grid.Row="4" Grid.Column="0" Text="Verification:" VerticalAlignment="Center" Foreground="#CBD5E1" FontSize="12" Margin="0,4"/>
+                                    <CheckBox Grid.Row="4" Grid.Column="1" IsChecked="{Binding VerifyWriteReadBack}" Foreground="#CBD5E1" FontSize="12" Margin="0,4" VerticalAlignment="Center">
+                                        Read-Back Verification
+                                    </CheckBox>
+
+                                    <TextBlock Grid.Row="4" Grid.Column="3" Text="Audit Note:" VerticalAlignment="Center" Foreground="#CBD5E1" FontSize="12" Margin="0,4"/>
+                                    <TextBox Grid.Row="4" Grid.Column="4" Text="{Binding WriteNotesText}" Width="245" Height="28" HorizontalAlignment="Left" Margin="0,4" FontSize="12" VerticalContentAlignment="Center"
+                                             Watermark="Optional reason / work order #"/>
+
+                                    <!-- Row 5: Action Buttons -->
+                                    <StackPanel Grid.Row="5" Grid.Column="1" Grid.ColumnSpan="4" Orientation="Horizontal" Spacing="10" Margin="0,10,0,0">
+                                        <Button Command="{Binding ExecuteWriteCommand}"
+                                                IsEnabled="{Binding IsWriteEnabled}"
+                                                Content="Authorize &amp; Execute Write"
+                                                Height="32" Padding="18,0"
+                                                Background="#DC2626" Foreground="White" FontWeight="Bold" FontSize="12"/>
+
+                                        <Button Command="{Binding ForceCoilOnCommand}"
+                                                IsEnabled="{Binding IsWriteEnabled}"
+                                                IsVisible="{Binding IsCoilWriteType}"
+                                                Content="Force Coil ON (1)"
+                                                Height="32" Padding="14,0"
+                                                Background="#16A34A" Foreground="White" FontWeight="SemiBold" FontSize="12"/>
+
+                                        <Button Command="{Binding ForceCoilOffCommand}"
+                                                IsEnabled="{Binding IsWriteEnabled}"
+                                                IsVisible="{Binding IsCoilWriteType}"
+                                                Content="Force Coil OFF (0)"
+                                                Height="32" Padding="14,0"
+                                                Background="#475569" Foreground="White" FontWeight="SemiBold" FontSize="12"/>
+                                    </StackPanel>
                                 </Grid>
 
-                                <Border Background="#13151D" Padding="10" CornerRadius="4">
+                                <Border Background="#13151D" Padding="10" CornerRadius="4" BorderBrush="#2C3244" BorderThickness="1">
                                     <TextBlock Text="{Binding WriteStatusMessage}" Foreground="#FCD34D" TextWrapping="Wrap" FontSize="12"/>
                                 </Border>
                             </StackPanel>
                         </Border>
-                    </Grid>
+
+                        <!-- Inline Recent Write Audit Trail Preview -->
+                        <Border Background="#13151D" BorderBrush="#2C3244" BorderThickness="1" CornerRadius="6" Padding="10">
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="Recent Write &amp; Verification Audit Log" FontWeight="SemiBold" FontSize="13" Foreground="#94A3B8"/>
+                                <DataGrid ItemsSource="{Binding AuditLogs}" AutoGenerateColumns="False"
+                                          IsReadOnly="True" GridLinesVisibility="All" Background="Transparent" MaxHeight="200">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="Timestamp (UTC)" Binding="{Binding Timestamp, StringFormat='{}{0:HH:mm:ss.fff}'}" Width="125"/>
+                                        <DataGridTextColumn Header="Operation" Binding="{Binding Operation}" Width="210"/>
+                                        <DataGridTextColumn Header="Slave" Binding="{Binding SlaveId}" Width="55"/>
+                                        <DataGridTextColumn Header="Raw Addr" Binding="{Binding Address}" Width="75"/>
+                                        <DataGridTextColumn Header="Old Value" Binding="{Binding OldValue}" Width="120"/>
+                                        <DataGridTextColumn Header="New Value" Binding="{Binding NewValue}" Width="160"/>
+                                        <DataGridTextColumn Header="Verified" Binding="{Binding Success}" Width="75"/>
+                                        <DataGridTextColumn Header="Details / Notes" Binding="{Binding Notes}" Width="*"/>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
                 </ScrollViewer>
             </TabItem>
 
@@ -423,7 +611,7 @@
         <!-- LAYER 5: Status Bar -->
         <Border Grid.Row="4" Background="#11131A" Padding="12,5" BorderBrush="#222634" BorderThickness="0,1,0,0">
             <Grid ColumnDefinitions="Auto, *, Auto">
-                <TextBlock Grid.Column="0" Text="ModScope v1.0.0 | Modbus TCP, RTU &amp; ASCII | Standard PLC 00001/10001/30001/40001"
+                <TextBlock Grid.Column="0" Text="ModScope v1.2.0 | Modbus TCP, RTU &amp; ASCII | Read &amp; Write (FC01-FC06, FC15, FC16, FC22, FC23) | Standard PLC 00001/10001/30001/40001"
                            Foreground="#64748B" FontSize="11" VerticalAlignment="Center"/>
                 <TextBlock Grid.Column="2" Text="{Binding CurrentSettingsFilePath, StringFormat='Active File: {0}'}"
                            Foreground="#64748B" FontSize="11" VerticalAlignment="Center"/>
