@@ -33,8 +33,8 @@ Self-contained, single-file executables — **no .NET installation required** on
 
 - **Multi-Protocol Support:** Serial RTU (RS-232, RS-422, RS-485), Serial ASCII (with LRC validation), and Ethernet Modbus TCP.
 - **Independent Master Library:** `ModScope.ModbusMaster` is a zero-UI dependency, high-performance library publishable directly to NuGet.
-- **Safety-First Modbus Write Studio & Inline Quick Write:** Default **Read-Only Lock** prevents accidental actuation; once unlocked, engineers can write directly from the **Data Monitor Quick Write Bar** (by clicking any row or `✏️ Write`) or use the **Write & Control Studio** supporting `FC05` (Single Coil), `FC06` (Single Register), `FC15` (Multiple Coils), `FC16` (Typed Multi-Register: `Float32`, `Double64`, `Int16/32/64`, `ASCII`, CSV arrays), and `FC22` (AND/OR Bitwise Mask Write) with automatic read-back verification and before/after audit logging.
-- **Rich Industrial Decoders:** 16-bit UInt/Int, 32-bit UInt/Int, **32-bit Float32 (2 registers)**, **64-bit Double64 (4 registers / 8 bytes)**, 64-bit Int64, Hex, Binary, and ASCII strings with configurable byte/word ordering (ABCD, DCBA, CDAB, BADC).
+- **Safety-First Modbus Write Studio & Inline Quick Write:** Default **Read-Only Lock** prevents accidental actuation; once unlocked, engineers can write directly from the **Data Monitor Quick Write Bar** (by clicking any row or `✏️ Write`) or use the **Write & Control Studio** supporting `FC05` (Single Coil), `FC06` (Single Register), `FC15` (Multiple Coils), `FC16` (Typed Multi-Register: `Bool (1=ON, 0=OFF)`, `Float32`, `Double64`, `Int16/32/64`, `ASCII`, CSV arrays), and `FC22` (AND/OR Bitwise Mask Write) with automatic read-back verification and before/after audit logging.
+- **Rich Industrial Decoders:** 16-bit UInt/Int, **Bool (`1 = ON`, `0 = OFF`)**, 32-bit UInt/Int, **32-bit Float32 (2 registers)**, **64-bit Double64 (4 registers / 8 bytes)**, 64-bit Int64, Hex, Binary, and **2-char per-register ASCII** decoding with configurable byte/word ordering (ABCD, DCBA, CDAB, BADC).
 - **PLC Notation & Tag Customization:** Supports standard PLC addressing (`00001` Coils, `10001` Discrete Inputs, `30001` Input Registers, `40001` Holding Registers) or 0-based raw protocol addressing. Customizable tag names and descriptions with persistent JSON workspace configuration.
 - **Industrial IPC / Low-Res Screen Ergonomics:** Starts maximized by default with responsive, scrollable toolbars designed for 1366x768 industrial touchscreen panels up to 4K displays.
 - **Real-Time Frame Analyzer:** Microsecond-accurate TX/RX packet sniffer displaying raw hex bytes, directional flows, and CRC/LRC checks.
@@ -278,7 +278,8 @@ ModScope includes a complete reference Modbus TCP Slave application located in [
 4. **Verify Industrial Decoding:**
    - Select **Type: `Float32`** to observe the 2-register float at address `30018` (`3.14159` / `9.81`).
    - Select **Type: `Double64`** to observe the 4-register double at address `30013` (`100.890`).
-   - Select **Type: `ASCII`** to observe string decoding at addresses `30003` and `30008`.
+   - Select **Type: `ASCII`** to observe clean 2-character per-register ASCII decoding at addresses `30003`–`30005` (`"Bh"`, `"ar"`, `"at"`) and `30008`–`30010` (`"IN"`, `"DI"`, `"A "`).
+   - Select **Type: `Bool`** to observe boolean state decoding (`1 = ON`, `0 = OFF`).
 
 ---
 
@@ -292,7 +293,7 @@ ModScope defaults to **Read-Only Lock** enabled to safeguard live plant equipmen
    - Enter the new value (e.g., `125.75` for `Float32`, `0x1234` for `Hex`, `PUMP_1` for `ASCII String`, or `1` / `ON` for Coils) and click **Write & Verify**.
 3. **Option B — Full Write & Control Studio (Tab 2):**
    - Click **`✏️ Write`** on any row or open the **Write & Control** tab.
-   - Choose Function Code (`Auto`, `FC05 Single Coil`, `FC06 Single Register`, `FC15 Multiple Coils`, `FC16 Multiple Registers`, or `FC22 Mask Write Register`), Data Type (`UInt16`, `Int16`, `Hex`, `Float32 (2 Regs)`, `Double64 (4 Regs)`, `Int32`, `UInt32`, `Int64`, `ASCII String`, `Register Array (CSV)`, or `Coil`), and Byte/Word Order (`ABCD`, `DCBA`, `CDAB`, `BADC`).
+   - Choose Function Code (`Auto`, `FC05 Single Coil`, `FC06 Single Register`, `FC15 Multiple Coils`, `FC16 Multiple Registers`, or `FC22 Mask Write Register`), Data Type (`UInt16`, `Int16`, `Bool (1=ON, 0=OFF)`, `Hex`, `Float32 (2 Regs)`, `Double64 (4 Regs)`, `Int32`, `UInt32`, `Int64`, `ASCII String`, `Register Array (CSV)`, or `Coil`), and Byte/Word Order (`ABCD`, `DCBA`, `CDAB`, `BADC`).
    - Every write records previous value, new value, read-back verification status, and optional operator notes in the **Audit History** table.
 
 ---
