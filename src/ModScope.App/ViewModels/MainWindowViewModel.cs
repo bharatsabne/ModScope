@@ -180,6 +180,7 @@ public partial class MainWindowViewModel : ObservableObject
     private string _writeDataType = "UInt16";
 
     public bool IsCoilWriteType => WriteDataType.StartsWith("Coil", StringComparison.OrdinalIgnoreCase)
+                                   || WriteDataType.StartsWith("Bool", StringComparison.OrdinalIgnoreCase)
                                    || WriteFunctionCode.StartsWith("FC05", StringComparison.OrdinalIgnoreCase)
                                    || WriteFunctionCode.StartsWith("FC15", StringComparison.OrdinalIgnoreCase);
 
@@ -360,6 +361,7 @@ public partial class MainWindowViewModel : ObservableObject
             "UInt32" => DataDisplayFormat.UInt32,
             "Int64" => DataDisplayFormat.Int64,
             "ASCII" => DataDisplayFormat.Ascii,
+            "Bool" => DataDisplayFormat.Bool,
             "Hex" => DataDisplayFormat.Hexadecimal,
             "Binary" => DataDisplayFormat.Binary,
             _ => DataDisplayFormat.UInt16
@@ -529,6 +531,7 @@ public partial class MainWindowViewModel : ObservableObject
             "UInt32" => "UInt32 (2 Regs)",
             "Int64" => "Int64 (4 Regs)",
             "ASCII" => "ASCII String",
+            "Bool" => "Bool (1=ON, 0=OFF)",
             "Hex" => "Hex",
             _ => "UInt16"
         };
@@ -584,7 +587,11 @@ public partial class MainWindowViewModel : ObservableObject
     [RelayCommand]
     public async Task ForceCoilOnAsync()
     {
-        WriteDataType = "Coil (ON/OFF or CSV)";
+        if (!WriteDataType.StartsWith("Bool", StringComparison.OrdinalIgnoreCase) &&
+            !WriteDataType.StartsWith("Coil", StringComparison.OrdinalIgnoreCase))
+        {
+            WriteDataType = "Coil (ON/OFF or CSV)";
+        }
         WriteValueText = "1";
         await ExecuteWriteAsync();
     }
@@ -592,7 +599,11 @@ public partial class MainWindowViewModel : ObservableObject
     [RelayCommand]
     public async Task ForceCoilOffAsync()
     {
-        WriteDataType = "Coil (ON/OFF or CSV)";
+        if (!WriteDataType.StartsWith("Bool", StringComparison.OrdinalIgnoreCase) &&
+            !WriteDataType.StartsWith("Coil", StringComparison.OrdinalIgnoreCase))
+        {
+            WriteDataType = "Coil (ON/OFF or CSV)";
+        }
         WriteValueText = "0";
         await ExecuteWriteAsync();
     }
@@ -816,7 +827,8 @@ public partial class MainWindowViewModel : ObservableObject
         {
             string text = valueText ?? string.Empty;
             int regCount = Math.Max(1, (text.Length + 1) / 2);
-            return ModbusDataConverter.FromAsciiString(text, regCount, endianness == EndiannessOrder.ByteSwap);
+            bool swapAsciiBytes = endianness == EndiannessOrder.ByteSwap || endianness == EndiannessOrder.LittleEndian;
+            return ModbusDataConverter.FromAsciiString(text, regCount, swapAsciiBytes);
         }
 
         string trimmed = (valueText ?? string.Empty).Trim();
@@ -856,6 +868,12 @@ public partial class MainWindowViewModel : ObservableObject
         {
             long i64 = long.Parse(trimmed, inv);
             return ModbusDataConverter.FromInt64(i64, endianness);
+        }
+
+        if (dataType.StartsWith("Bool", StringComparison.OrdinalIgnoreCase))
+        {
+            bool[] boolVals = ParseCoilValues(trimmed);
+            return boolVals.Select(b => b ? (ushort)1 : (ushort)0).ToArray();
         }
 
         if (dataType.StartsWith("Int16", StringComparison.OrdinalIgnoreCase))
@@ -1185,6 +1203,7 @@ public partial class MainWindowViewModel : ObservableObject
             DataDisplayFormat.UInt32 => "UInt32",
             DataDisplayFormat.Int64 => "Int64",
             DataDisplayFormat.Ascii => "ASCII",
+            DataDisplayFormat.Bool => "Bool",
             DataDisplayFormat.Hexadecimal => "Hex",
             DataDisplayFormat.Binary => "Binary",
             _ => "UInt16"

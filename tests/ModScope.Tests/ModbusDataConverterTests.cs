@@ -90,4 +90,40 @@ public class ModbusDataConverterTests
 
         Assert.Equal(text, decoded);
     }
+
+    [Fact]
+    public void ModbusRegisterItem_AsciiDisplayFormat_ShowsOnlyTwoCharsPerRegister()
+    {
+        ushort[] regs = ModbusDataConverter.FromAsciiString("Bharat", 3);
+
+        var item = new ModScope.Core.Models.ModbusRegisterItem
+        {
+            TableType = ModScope.Core.Models.ModbusTableType.HoldingRegister,
+            DisplayFormat = ModScope.Core.Models.DataDisplayFormat.Ascii,
+            Endianness = EndiannessOrder.BigEndian,
+            RawValue = regs[0] // "Bh"
+        };
+        item.UpdateAdjacentRegisters(regs[1], regs[2], 0); // "ar", "at"
+
+        Assert.Equal("Bh", item.FormattedValue);
+
+        item.Endianness = EndiannessOrder.ByteSwap;
+        Assert.Equal("hB", item.FormattedValue);
+    }
+
+    [Fact]
+    public void ModbusRegisterItem_BoolDisplayFormat_ShowsOnAndOff()
+    {
+        var item = new ModScope.Core.Models.ModbusRegisterItem
+        {
+            TableType = ModScope.Core.Models.ModbusTableType.HoldingRegister,
+            DisplayFormat = ModScope.Core.Models.DataDisplayFormat.Bool,
+            RawValue = 0
+        };
+        item.UpdateFormattedValue();
+        Assert.Equal("OFF", item.FormattedValue);
+
+        item.RawValue = 1;
+        Assert.Equal("ON", item.FormattedValue);
+    }
 }
