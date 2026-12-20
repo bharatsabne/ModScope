@@ -43,8 +43,11 @@ public enum DataDisplayFormat
     /// <summary>64-bit Signed Integer (Int64, 4 registers, first 8 bytes)</summary>
     Int64,
 
-    /// <summary>ASCII Text String</summary>
-    Ascii
+    /// <summary>ASCII Text String (2 chars per 16-bit register)</summary>
+    Ascii,
+
+    /// <summary>Boolean state (1 = ON, 0 = OFF)</summary>
+    Bool
 }
 
 /// <summary>

@@ -265,7 +265,8 @@ public class ModbusRegisterItem : INotifyPropertyChanged
                 DataDisplayFormat.Int32 => ModbusDataConverter.ToInt32(RawValue, NextWord1, Endianness).ToString(),
                 DataDisplayFormat.UInt32 => ModbusDataConverter.ToUInt32(RawValue, NextWord1, Endianness).ToString(),
                 DataDisplayFormat.Int64 => ModbusDataConverter.ToInt64(RawValue, NextWord1, NextWord2, NextWord3, Endianness).ToString(),
-                DataDisplayFormat.Ascii => ModbusDataConverter.ToAsciiString([RawValue, NextWord1, NextWord2, NextWord3], Endianness == EndiannessOrder.ByteSwap),
+                DataDisplayFormat.Ascii => FormatSingleRegisterAscii(RawValue, Endianness),
+                DataDisplayFormat.Bool => RawValue != 0 ? "ON" : "OFF",
                 _ => RawValue.ToString()
             };
         }
@@ -273,6 +274,25 @@ public class ModbusRegisterItem : INotifyPropertyChanged
         {
             FormattedValue = RawValue.ToString();
         }
+    }
+
+    private static string FormatSingleRegisterAscii(ushort rawValue, EndiannessOrder endianness)
+    {
+        if (rawValue == 0) return string.Empty;
+
+        bool swapBytes = endianness == EndiannessOrder.ByteSwap || endianness == EndiannessOrder.LittleEndian;
+        byte first = swapBytes ? (byte)(rawValue & 0xFF) : (byte)((rawValue >> 8) & 0xFF);
+        byte second = swapBytes ? (byte)((rawValue >> 8) & 0xFF) : (byte)(rawValue & 0xFF);
+
+        Span<char> chars = stackalloc char[2];
+        int len = 0;
+
+        if (first != 0)
+            chars[len++] = (first >= 0x20 && first <= 0x7E) ? (char)first : '.';
+        if (second != 0)
+            chars[len++] = (second >= 0x20 && second <= 0x7E) ? (char)second : '.';
+
+        return new string(chars[..len]);
     }
 
     private static string FormatFloat(float val)

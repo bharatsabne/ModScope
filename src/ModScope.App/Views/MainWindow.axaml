@@ -236,6 +236,7 @@
                                     <ComboBox SelectedItem="{Binding SelectedDisplayFormat}" Width="105" Height="26" FontSize="12">
                                         <x:String>UInt16</x:String>
                                         <x:String>Int16</x:String>
+                                        <x:String>Bool</x:String>
                                         <x:String>Float32</x:String>
                                         <x:String>Double64</x:String>
                                         <x:String>Int32</x:String>
@@ -318,6 +319,7 @@
                                     <ComboBox SelectedItem="{Binding WriteDataType}" Width="155" Height="26" FontSize="12">
                                         <x:String>UInt16</x:String>
                                         <x:String>Int16</x:String>
+                                        <x:String>Bool (1=ON, 0=OFF)</x:String>
                                         <x:String>Hex</x:String>
                                         <x:String>Float32 (2 Regs)</x:String>
                                         <x:String>Double64 (4 Regs)</x:String>
@@ -411,6 +413,7 @@
                                     <ComboBox Grid.Row="1" Grid.Column="4" SelectedItem="{Binding WriteDataType}" IsVisible="{Binding IsStandardValueWriteMode}" Width="245" Height="28" HorizontalAlignment="Left" Margin="0,4" FontSize="12">
                                         <x:String>UInt16</x:String>
                                         <x:String>Int16</x:String>
+                                        <x:String>Bool (1=ON, 0=OFF)</x:String>
                                         <x:String>Hex</x:String>
                                         <x:String>Float32 (2 Regs)</x:String>
                                         <x:String>Double64 (4 Regs)</x:String>
@@ -464,14 +467,14 @@
                                         <Button Command="{Binding ForceCoilOnCommand}"
                                                 IsEnabled="{Binding IsWriteEnabled}"
                                                 IsVisible="{Binding IsCoilWriteType}"
-                                                Content="Force Coil ON (1)"
+                                                Content="Force ON (1)"
                                                 Height="32" Padding="14,0"
                                                 Background="#16A34A" Foreground="White" FontWeight="SemiBold" FontSize="12"/>
 
                                         <Button Command="{Binding ForceCoilOffCommand}"
                                                 IsEnabled="{Binding IsWriteEnabled}"
                                                 IsVisible="{Binding IsCoilWriteType}"
-                                                Content="Force Coil OFF (0)"
+                                                Content="Force OFF (0)"
                                                 Height="32" Padding="14,0"
                                                 Background="#475569" Foreground="White" FontWeight="SemiBold" FontSize="12"/>
                                     </StackPanel>
