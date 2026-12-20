@@ -614,7 +614,7 @@
         <!-- LAYER 5: Status Bar -->
         <Border Grid.Row="4" Background="#11131A" Padding="12,5" BorderBrush="#222634" BorderThickness="0,1,0,0">
             <Grid ColumnDefinitions="Auto, *, Auto">
-                <TextBlock Grid.Column="0" Text="ModScope v1.2.0 | Modbus TCP, RTU &amp; ASCII | Read &amp; Write (FC01-FC06, FC15, FC16, FC22, FC23) | Standard PLC 00001/10001/30001/40001"
+                <TextBlock Grid.Column="0" Text="ModScope v1.3.0 | Modbus TCP, RTU &amp; ASCII | Read &amp; Write (FC01-FC06, FC15, FC16, FC22, FC23) | Standard PLC 00001/10001/30001/40001"
                            Foreground="#64748B" FontSize="11" VerticalAlignment="Center"/>
                 <TextBlock Grid.Column="2" Text="{Binding CurrentSettingsFilePath, StringFormat='Active File: {0}'}"
                            Foreground="#64748B" FontSize="11" VerticalAlignment="Center"/>

@@ -5,6 +5,14 @@ All notable changes to the **ModScope** project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.0] - 2026-12-20
+
+### Added
+- **Boolean Register Display & Write Mode (`Bool`):** Added `Bool` display format (`1 = ON`, `0 = OFF`) in Data Monitor and `Bool (1=ON, 0=OFF)` write encoding with quick `Force ON (1)` / `Force OFF (0)` buttons.
+
+### Changed
+- **2-Character Per-Register ASCII Decoding:** Updated Data Monitor `ASCII` format to strictly render each 16-bit register's own 2 ASCII characters (e.g., `"Bh"`, `"ar"`, `"at"`) with safe dot (`.`) rendering for non-printable bytes instead of concatenating 4 lookahead registers.
+
 ## [1.2.0] - 2026-12-17
 
 ### Added
@@ -15,8 +23,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Dedicated `Force Coil ON (1)` and `Force Coil OFF (0)` quick action buttons.
   - Optional operator work-order/audit notes and inline Recent Write & Verification Audit Trail table.
   - Automatic read-back verification with immediate in-place Data Monitor synchronization and safety guard against accidental writes to read-only `1xxxx` / `3xxxx` input tables.
-- **Boolean Register Display & Write Mode (`Bool`):** Added `Bool` display format (`1 = ON`, `0 = OFF`) in Data Monitor and `Bool (1=ON, 0=OFF)` write encoding with quick `Force ON (1)` / `Force OFF (0)` buttons.
-- **2-Character Per-Register ASCII Decoding:** Updated Data Monitor `ASCII` format to strictly render each 16-bit register's own 2 ASCII characters (e.g., `"Bh"`, `"ar"`, `"at"`) with safe dot (`.`) rendering for non-printable bytes.
 - **Simulator Write Completeness:** Added `FC15` (Write Multiple Coils), `FC22` (Mask Write Register), and `FC23` (Read/Write Multiple Registers) to `ModbusSimulatorServer`.
 - **16-bit Signed/Unsigned Encoders:** Added `ModbusDataConverter.FromInt16` and `ModbusDataConverter.FromUInt16` with optional byte swap.
 

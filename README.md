@@ -2,8 +2,8 @@
 
 [![Build and Test](https://github.com/bharatsabne/ModScope/actions/workflows/ci.yml/badge.svg)](https://github.com/bharatsabne/ModScope/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![NuGet](https://img.shields.io/badge/nuget-v1.2.0-blue)](https://www.nuget.org/packages/ModScope.ModbusMaster)
-[![Download](https://img.shields.io/badge/download-v1.2.0%20binaries-success)](#download-standalone-executables-v120)
+[![NuGet](https://img.shields.io/badge/nuget-v1.3.0-blue)](https://www.nuget.org/packages/ModScope.ModbusMaster)
+[![Download](https://img.shields.io/badge/download-v1.3.0%20binaries-success)](#download-standalone-executables-v130)
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey)](#installation--compilation-guide-per-operating-system)
 
 **ModScope** is a professional, open-source industrial Modbus diagnostic studio and protocol analyzer built with C#, .NET 8 LTS, Avalonia UI, and MVVM.
@@ -12,17 +12,17 @@ It provides commissioning engineers, automation technicians, and embedded system
 
 ---
 
-## Download Standalone Executables (v1.2.0)
+## Download Standalone Executables (v1.3.0)
 
 Self-contained, single-file executables — **no .NET installation required** on the target PC or industrial IPC.
 
 | Operating System | Architecture | Direct Download | Size | Quick Launch |
 | :--- | :--- | :--- | :--- | :--- |
-| 🪟 **Windows 10 / 11 / Server** | x64 (`win-x64`) | [**ModScope-v1.2.0-win-x64.zip**](https://github.com/bharatsabne/ModScope/raw/master/releases/ModScope-v1.2.0-win-x64.zip) | ~38.6 MB | Extract & run `ModScope.App.exe` |
-| 🐧 **Linux (Ubuntu, Debian, Fedora, Arch)** | x64 (`linux-x64`) | [**ModScope-v1.2.0-linux-x64.tar.gz**](https://github.com/bharatsabne/ModScope/raw/master/releases/ModScope-v1.2.0-linux-x64.tar.gz) | ~36.9 MB | `tar -xzf ModScope-v1.2.0-linux-x64.tar.gz && chmod +x ModScope.App && ./ModScope.App` |
-| 🐧 **Linux ARM64 (Raspberry Pi 4/5, Gateways)** | ARM64 (`linux-arm64`) | [**ModScope-v1.2.0-linux-arm64.tar.gz**](https://github.com/bharatsabne/ModScope/raw/master/releases/ModScope-v1.2.0-linux-arm64.tar.gz) | ~35.2 MB | `tar -xzf ModScope-v1.2.0-linux-arm64.tar.gz && chmod +x ModScope.App && ./ModScope.App` |
-| 🍎 **macOS (Apple Silicon M1/M2/M3/M4)** | ARM64 (`osx-arm64`) | [**ModScope-v1.2.0-osx-arm64.zip**](https://github.com/bharatsabne/ModScope/raw/master/releases/ModScope-v1.2.0-osx-arm64.zip) | ~30.8 MB | Unzip, then `chmod +x ModScope.App && xattr -c ModScope.App && ./ModScope.App` |
-| 🍎 **macOS (Intel)** | x64 (`osx-x64`) | [**ModScope-v1.2.0-osx-x64.zip**](https://github.com/bharatsabne/ModScope/raw/master/releases/ModScope-v1.2.0-osx-x64.zip) | ~32.2 MB | Unzip, then `chmod +x ModScope.App && xattr -c ModScope.App && ./ModScope.App` |
+| 🪟 **Windows 10 / 11 / Server** | x64 (`win-x64`) | [**ModScope-v1.3.0-win-x64.zip**](https://github.com/bharatsabne/ModScope/raw/master/releases/ModScope-v1.3.0-win-x64.zip) | ~38.6 MB | Extract & run `ModScope.App.exe` |
+| 🐧 **Linux (Ubuntu, Debian, Fedora, Arch)** | x64 (`linux-x64`) | [**ModScope-v1.3.0-linux-x64.tar.gz**](https://github.com/bharatsabne/ModScope/raw/master/releases/ModScope-v1.3.0-linux-x64.tar.gz) | ~36.9 MB | `tar -xzf ModScope-v1.3.0-linux-x64.tar.gz && chmod +x ModScope.App && ./ModScope.App` |
+| 🐧 **Linux ARM64 (Raspberry Pi 4/5, Gateways)** | ARM64 (`linux-arm64`) | [**ModScope-v1.3.0-linux-arm64.tar.gz**](https://github.com/bharatsabne/ModScope/raw/master/releases/ModScope-v1.3.0-linux-arm64.tar.gz) | ~35.2 MB | `tar -xzf ModScope-v1.3.0-linux-arm64.tar.gz && chmod +x ModScope.App && ./ModScope.App` |
+| 🍎 **macOS (Apple Silicon M1/M2/M3/M4)** | ARM64 (`osx-arm64`) | [**ModScope-v1.3.0-osx-arm64.zip**](https://github.com/bharatsabne/ModScope/raw/master/releases/ModScope-v1.3.0-osx-arm64.zip) | ~30.8 MB | Unzip, then `chmod +x ModScope.App && xattr -c ModScope.App && ./ModScope.App` |
+| 🍎 **macOS (Intel)** | x64 (`osx-x64`) | [**ModScope-v1.3.0-osx-x64.zip**](https://github.com/bharatsabne/ModScope/raw/master/releases/ModScope-v1.3.0-osx-x64.zip) | ~32.2 MB | Unzip, then `chmod +x ModScope.App && xattr -c ModScope.App && ./ModScope.App` |
 
 - 🔐 **Checksums:** Verify integrity with [`releases/SHA256SUMS.txt`](releases/SHA256SUMS.txt)
 - 📦 **GitHub Releases:** Browse all binaries in [`releases/`](https://github.com/bharatsabne/ModScope/tree/master/releases)
@@ -305,6 +305,6 @@ Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) and [C
 - **Author & Maintainer:** Bharat Sabne ([bharatsabne1991@gmail.com](mailto:bharatsabne1991@gmail.com))
 - **Security & Support:** [bharatsabne1991@gmail.com](mailto:bharatsabne1991@gmail.com) (see [SECURITY.md](SECURITY.md))
 - **NuGet Profile:** [https://www.nuget.org/profiles/bharatsabne](https://www.nuget.org/profiles/bharatsabne)
-- **Downloads:** [Standalone Executables](https://github.com/bharatsabne/ModScope#download-standalone-executables-v120) | [GitHub Releases](https://github.com/bharatsabne/ModScope/tree/master/releases)
+- **Downloads:** [Standalone Executables](https://github.com/bharatsabne/ModScope#download-standalone-executables-v130) | [GitHub Releases](https://github.com/bharatsabne/ModScope/tree/master/releases)
 
 Licensed under the permissive [MIT License](LICENSE).

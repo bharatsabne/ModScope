@@ -72,4 +72,4 @@ git commit -s -m "feat(modbus): add FC23 support with validation"
 - **Maintainer:** Bharat Sabne
 - **Email:** [bharatsabne1991@gmail.com](mailto:bharatsabne1991@gmail.com)
 - **Repository:** [https://github.com/bharatsabne/ModScope](https://github.com/bharatsabne/ModScope)
-- **Releases & Downloads:** [https://github.com/bharatsabne/ModScope#download-standalone-executables-v120](https://github.com/bharatsabne/ModScope#download-standalone-executables-v120) | [GitHub Releases](https://github.com/bharatsabne/ModScope/tree/master/releases)
+- **Releases & Downloads:** [https://github.com/bharatsabne/ModScope#download-standalone-executables-v130](https://github.com/bharatsabne/ModScope#download-standalone-executables-v130) | [GitHub Releases](https://github.com/bharatsabne/ModScope/tree/master/releases)

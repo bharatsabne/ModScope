@@ -16,23 +16,23 @@ jobs:
         include:
           - rid: win-x64
             os: windows-latest
-            archive: ModScope-v1.2.0-win-x64.zip
+            archive: ModScope-v1.3.0-win-x64.zip
             binary: ModScope.App.exe
           - rid: linux-x64
             os: ubuntu-latest
-            archive: ModScope-v1.2.0-linux-x64.tar.gz
+            archive: ModScope-v1.3.0-linux-x64.tar.gz
             binary: ModScope.App
           - rid: linux-arm64
             os: ubuntu-latest
-            archive: ModScope-v1.2.0-linux-arm64.tar.gz
+            archive: ModScope-v1.3.0-linux-arm64.tar.gz
             binary: ModScope.App
           - rid: osx-arm64
             os: macos-latest
-            archive: ModScope-v1.2.0-osx-arm64.zip
+            archive: ModScope-v1.3.0-osx-arm64.zip
             binary: ModScope.App
           - rid: osx-x64
             os: macos-latest
-            archive: ModScope-v1.2.0-osx-x64.zip
+            archive: ModScope-v1.3.0-osx-x64.zip
             binary: ModScope.App
 
     runs-on: ${{ matrix.os }}
